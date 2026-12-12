@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
 
+const assertValidObjectId = (id) => {
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error('Invalid event ID');
+    error.statusCode = 400;
+    throw error;
+  }
+};
+
 const createEvent = async (payload, userId) => {
   const { title, description, date, venue, price, totalSeats } = payload;
 
@@ -50,11 +58,7 @@ const getAllEvents = async () => {
 };
 
 const getEventById = async (id) => {
-  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-    const error = new Error('Invalid event ID');
-    error.statusCode = 400;
-    throw error;
-  }
+  assertValidObjectId(id);
 
   const event = await Event.findById(id);
   if (!event) {
@@ -66,4 +70,107 @@ const getEventById = async (id) => {
   return event;
 };
 
-module.exports = { createEvent, getAllEvents, getEventById };
+const updateEventById = async (id, updates) => {
+  assertValidObjectId(id);
+
+  const existing = await Event.findById(id);
+  if (!existing) {
+    const error = new Error('Event not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const allowedUpdates = {};
+
+  if (updates.title !== undefined) {
+    if (!String(updates.title).trim()) {
+      const error = new Error('Event title cannot be empty');
+      error.statusCode = 400;
+      throw error;
+    }
+    allowedUpdates.title = updates.title;
+  }
+
+  if (updates.description !== undefined) {
+    if (!String(updates.description).trim()) {
+      const error = new Error('Event description cannot be empty');
+      error.statusCode = 400;
+      throw error;
+    }
+    allowedUpdates.description = updates.description;
+  }
+
+  if (updates.venue !== undefined) {
+    if (!String(updates.venue).trim()) {
+      const error = new Error('Event venue cannot be empty');
+      error.statusCode = 400;
+      throw error;
+    }
+    allowedUpdates.venue = updates.venue;
+  }
+
+  if (updates.date !== undefined) {
+    const parsedDate = new Date(updates.date);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
+      const error = new Error('Event date must be a valid future date');
+      error.statusCode = 400;
+      throw error;
+    }
+    allowedUpdates.date = parsedDate;
+  }
+
+  if (updates.price !== undefined) {
+    const numericPrice = Number(updates.price);
+    if (Number.isNaN(numericPrice) || numericPrice < 0) {
+      const error = new Error('Ticket price cannot be negative');
+      error.statusCode = 400;
+      throw error;
+    }
+    allowedUpdates.price = numericPrice;
+  }
+
+  if (updates.totalSeats !== undefined) {
+    const nextTotalSeats = Number(updates.totalSeats);
+    if (!Number.isInteger(nextTotalSeats) || nextTotalSeats < 1) {
+      const error = new Error('Total seats must be at least 1');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const bookedSeats = existing.totalSeats - existing.availableSeats;
+    if (nextTotalSeats < bookedSeats) {
+      const error = new Error('Total seats cannot be less than already booked seats');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    allowedUpdates.totalSeats = nextTotalSeats;
+    allowedUpdates.availableSeats = nextTotalSeats - bookedSeats;
+  }
+
+  return Event.findByIdAndUpdate(id, allowedUpdates, {
+    new: true,
+    runValidators: true,
+  });
+};
+
+const deleteEventById = async (id) => {
+  assertValidObjectId(id);
+
+  const deleted = await Event.findByIdAndDelete(id);
+  if (!deleted) {
+    const error = new Error('Event not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return deleted;
+};
+
+module.exports = {
+  createEvent,
+  getAllEvents,
+  getEventById,
+  updateEventById,
+  deleteEventById,
+};
