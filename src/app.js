@@ -15,4 +15,5 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+app.use('/api/auth', authRoutes);
 module.exports = app;
