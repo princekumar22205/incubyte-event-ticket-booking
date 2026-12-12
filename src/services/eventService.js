@@ -1,91 +1,142 @@
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
+const { EVENT_CATEGORIES } = require('../models/Event');
 const Booking = require('../models/Booking');
+
+const createHttpError = (message, statusCode) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
 
 const assertValidObjectId = (id) => {
   if (!id || !mongoose.Types.ObjectId.isValid(id)) {
-    const error = new Error('Invalid event ID');
-    error.statusCode = 400;
-    throw error;
+    throw createHttpError('Invalid event ID', 400);
   }
+};
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const parseDateValue = (rawDate, fieldName) => {
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    throw createHttpError(`Invalid ${fieldName} value`, 400);
+  }
+  return parsed;
 };
 
 const createEvent = async (payload, userId) => {
-  const { title, description, date, venue, price, totalSeats } = payload;
+  const { eventCode, name, venue, category, date, price, availableSeats } = payload;
 
-  if (!title || !description || !date || !venue || price === undefined || totalSeats === undefined) {
-    const error = new Error('Title, description, date, venue, price, and totalSeats are required');
-    error.statusCode = 400;
-    throw error;
+  if (
+    !eventCode ||
+    !String(eventCode).trim() ||
+    !name ||
+    !String(name).trim() ||
+    !venue ||
+    !String(venue).trim() ||
+    !category ||
+    !date ||
+    price === undefined ||
+    availableSeats === undefined
+  ) {
+    throw createHttpError(
+      'eventCode, name, venue, category, date, price, and availableSeats are required',
+      400
+    );
   }
 
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
-    const error = new Error('Event date must be a valid future date');
-    error.statusCode = 400;
-    throw error;
+  const normalizedCategory = String(category).trim().toLowerCase();
+  if (!EVENT_CATEGORIES.includes(normalizedCategory)) {
+    throw createHttpError(
+      'Category must be one of concert, conference, sports, or theatre',
+      400
+    );
   }
 
-  if (Number(price) < 0) {
-    const error = new Error('Ticket price cannot be negative');
-    error.statusCode = 400;
-    throw error;
+  const parsedDate = parseDateValue(date, 'date');
+  if (parsedDate <= new Date()) {
+    throw createHttpError('Event date and time must be in the future', 400);
   }
 
-  if (!Number.isInteger(Number(totalSeats)) || Number(totalSeats) < 1) {
-    const error = new Error('Total seats must be at least 1');
-    error.statusCode = 400;
-    throw error;
+  const numericPrice = Number(price);
+  if (Number.isNaN(numericPrice) || numericPrice < 0) {
+    throw createHttpError('Ticket price cannot be negative', 400);
   }
 
-  const seats = Number(totalSeats);
+  const seats = Number(availableSeats);
+  if (!Number.isInteger(seats) || seats < 0) {
+    throw createHttpError('Available seats must be a non-negative integer', 400);
+  }
 
-  const event = await Event.create({
-    title,
-    description,
-    date: parsedDate,
-    venue,
-    price: Number(price),
-    totalSeats: seats,
-    availableSeats: seats,
-    createdBy: userId,
-  });
-
-  return event;
+  try {
+    return await Event.create({
+      eventCode: String(eventCode).trim(),
+      name: String(name).trim(),
+      venue: String(venue).trim(),
+      category: normalizedCategory,
+      date: parsedDate,
+      price: numericPrice,
+      availableSeats: seats,
+      createdBy: userId,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw createHttpError('An event with this eventCode already exists', 409);
+    }
+    throw error;
+  }
 };
 
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const getUpcomingEvents = async () => {
+  return Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
+};
 
-const getAllEvents = async ({ search, venue, upcoming } = {}) => {
+const searchEvents = async (query = {}) => {
+  const { name, venue, category, startDate, endDate, minPrice, maxPrice } = query;
   const filter = {};
 
-  if (search && String(search).trim()) {
-    const safePattern = new RegExp(escapeRegex(String(search).trim()), 'i');
-    filter.$or = [{ title: safePattern }, { description: safePattern }];
+  if (name && String(name).trim()) {
+    filter.name = new RegExp(escapeRegex(String(name).trim()), 'i');
   }
 
   if (venue && String(venue).trim()) {
     filter.venue = new RegExp(escapeRegex(String(venue).trim()), 'i');
   }
 
-  if (upcoming === true || String(upcoming).toLowerCase() === 'true') {
-    filter.date = { $gt: new Date() };
+  if (category && String(category).trim()) {
+    filter.category = String(category).trim().toLowerCase();
+  }
+
+  if (startDate || endDate) {
+    filter.date = {};
+    if (startDate) {
+      filter.date.$gte = parseDateValue(startDate, 'startDate');
+    }
+    if (endDate) {
+      filter.date.$lte = parseDateValue(endDate, 'endDate');
+    }
+  }
+
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.price = {};
+    if (minPrice !== undefined && String(minPrice).trim() !== '') {
+      const min = Number(minPrice);
+      if (Number.isNaN(min) || min < 0) {
+        throw createHttpError('Invalid minPrice filter', 400);
+      }
+      filter.price.$gte = min;
+    }
+    if (maxPrice !== undefined && String(maxPrice).trim() !== '') {
+      const max = Number(maxPrice);
+      if (Number.isNaN(max) || max < 0) {
+        throw createHttpError('Invalid maxPrice filter', 400);
+      }
+      filter.price.$lte = max;
+    }
   }
 
   return Event.find(filter).sort({ date: 1 });
-};
-
-const getEventById = async (id) => {
-  assertValidObjectId(id);
-
-  const event = await Event.findById(id);
-  if (!event) {
-    const error = new Error('Event not found');
-    error.statusCode = 404;
-    throw error;
-  }
-
-  return event;
 };
 
 const updateEventById = async (id, updates) => {
@@ -93,46 +144,47 @@ const updateEventById = async (id, updates) => {
 
   const existing = await Event.findById(id);
   if (!existing) {
-    const error = new Error('Event not found');
-    error.statusCode = 404;
-    throw error;
+    throw createHttpError('Event not found', 404);
   }
 
   const allowedUpdates = {};
 
-  if (updates.title !== undefined) {
-    if (!String(updates.title).trim()) {
-      const error = new Error('Event title cannot be empty');
-      error.statusCode = 400;
-      throw error;
+  if (updates.eventCode !== undefined) {
+    if (!String(updates.eventCode).trim()) {
+      throw createHttpError('Event code cannot be empty', 400);
     }
-    allowedUpdates.title = updates.title;
+    allowedUpdates.eventCode = String(updates.eventCode).trim();
   }
 
-  if (updates.description !== undefined) {
-    if (!String(updates.description).trim()) {
-      const error = new Error('Event description cannot be empty');
-      error.statusCode = 400;
-      throw error;
+  if (updates.name !== undefined) {
+    if (!String(updates.name).trim()) {
+      throw createHttpError('Event name cannot be empty', 400);
     }
-    allowedUpdates.description = updates.description;
+    allowedUpdates.name = String(updates.name).trim();
   }
 
   if (updates.venue !== undefined) {
     if (!String(updates.venue).trim()) {
-      const error = new Error('Event venue cannot be empty');
-      error.statusCode = 400;
-      throw error;
+      throw createHttpError('Event venue cannot be empty', 400);
     }
-    allowedUpdates.venue = updates.venue;
+    allowedUpdates.venue = String(updates.venue).trim();
+  }
+
+  if (updates.category !== undefined) {
+    const normalizedCategory = String(updates.category).trim().toLowerCase();
+    if (!EVENT_CATEGORIES.includes(normalizedCategory)) {
+      throw createHttpError(
+        'Category must be one of concert, conference, sports, or theatre',
+        400
+      );
+    }
+    allowedUpdates.category = normalizedCategory;
   }
 
   if (updates.date !== undefined) {
-    const parsedDate = new Date(updates.date);
-    if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
-      const error = new Error('Event date must be a valid future date');
-      error.statusCode = 400;
-      throw error;
+    const parsedDate = parseDateValue(updates.date, 'date');
+    if (parsedDate <= new Date()) {
+      throw createHttpError('Event date and time must be in the future', 400);
     }
     allowedUpdates.date = parsedDate;
   }
@@ -140,46 +192,38 @@ const updateEventById = async (id, updates) => {
   if (updates.price !== undefined) {
     const numericPrice = Number(updates.price);
     if (Number.isNaN(numericPrice) || numericPrice < 0) {
-      const error = new Error('Ticket price cannot be negative');
-      error.statusCode = 400;
-      throw error;
+      throw createHttpError('Ticket price cannot be negative', 400);
     }
     allowedUpdates.price = numericPrice;
   }
 
-  if (updates.totalSeats !== undefined) {
-    const nextTotalSeats = Number(updates.totalSeats);
-    if (!Number.isInteger(nextTotalSeats) || nextTotalSeats < 1) {
-      const error = new Error('Total seats must be at least 1');
-      error.statusCode = 400;
-      throw error;
+  if (updates.availableSeats !== undefined) {
+    const seats = Number(updates.availableSeats);
+    if (!Number.isInteger(seats) || seats < 0) {
+      throw createHttpError('Available seats must be a non-negative integer', 400);
     }
-
-    const bookedSeats = existing.totalSeats - existing.availableSeats;
-    if (nextTotalSeats < bookedSeats) {
-      const error = new Error('Total seats cannot be less than already booked seats');
-      error.statusCode = 400;
-      throw error;
-    }
-
-    allowedUpdates.totalSeats = nextTotalSeats;
-    allowedUpdates.availableSeats = nextTotalSeats - bookedSeats;
+    allowedUpdates.availableSeats = seats;
   }
 
-  return Event.findByIdAndUpdate(id, allowedUpdates, {
-    new: true,
-    runValidators: true,
-  });
+  try {
+    return await Event.findByIdAndUpdate(id, allowedUpdates, {
+      new: true,
+      runValidators: true,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw createHttpError('An event with this eventCode already exists', 409);
+    }
+    throw error;
+  }
 };
 
 const deleteEventById = async (id) => {
   assertValidObjectId(id);
 
-  const existingEvent = await Event.findById(id);
-  if (!existingEvent) {
-    const error = new Error('Event not found');
-    error.statusCode = 404;
-    throw error;
+  const existing = await Event.findById(id);
+  if (!existing) {
+    throw createHttpError('Event not found', 404);
   }
 
   const hasConfirmedBooking = await Booking.exists({
@@ -188,20 +232,17 @@ const deleteEventById = async (id) => {
   });
 
   if (hasConfirmedBooking) {
-    const error = new Error('Cannot delete an event with confirmed bookings');
-    error.statusCode = 409;
-    throw error;
+    throw createHttpError('Cannot delete an event with confirmed bookings', 409);
   }
 
   await Event.findByIdAndDelete(id);
-  return existingEvent;
+  return existing;
 };
-
 
 module.exports = {
   createEvent,
-  getAllEvents,
-  getEventById,
+  getUpcomingEvents,
+  searchEvents,
   updateEventById,
   deleteEventById,
 };

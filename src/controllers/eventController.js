@@ -1,5 +1,13 @@
 const eventService = require('../services/eventService');
 
+const handleControllerError = (res, error) => {
+  if (error.name === 'ValidationError') {
+    return res.status(400).json({ message: error.message });
+  }
+  const status = error.statusCode || 500;
+  return res.status(status).json({ message: error.message });
+};
+
 const createEvent = async (req, res) => {
   try {
     const event = await eventService.createEvent(req.body, req.user?.id);
@@ -8,35 +16,27 @@ const createEvent = async (req, res) => {
       event,
     });
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
-    }
-    const status = error.statusCode || 500;
-    return res.status(status).json({ message: error.message });
+    return handleControllerError(res, error);
   }
 };
 
 const getEvents = async (req, res) => {
   try {
-    const events = await eventService.getAllEvents(req.query);
+    const events = await eventService.getUpcomingEvents();
     return res.status(200).json({ events });
   } catch (error) {
-    const status = error.statusCode || 500;
-    return res.status(status).json({ message: error.message });
+    return handleControllerError(res, error);
   }
 };
 
-const getEventById = async (req, res) => {
+const searchEvents = async (req, res) => {
   try {
-    const event = await eventService.getEventById(req.params.id);
-    return res.status(200).json({ event });
+    const events = await eventService.searchEvents(req.query);
+    return res.status(200).json({ events });
   } catch (error) {
-    const status = error.statusCode || 500;
-    return res.status(status).json({ message: error.message });
+    return handleControllerError(res, error);
   }
 };
-
-
 
 const updateEvent = async (req, res) => {
   try {
@@ -46,11 +46,7 @@ const updateEvent = async (req, res) => {
       event,
     });
   } catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
-    }
-    const status = error.statusCode || 500;
-    return res.status(status).json({ message: error.message });
+    return handleControllerError(res, error);
   }
 };
 
@@ -61,15 +57,14 @@ const deleteEvent = async (req, res) => {
       message: 'Event deleted successfully',
     });
   } catch (error) {
-    const status = error.statusCode || 500;
-    return res.status(status).json({ message: error.message });
+    return handleControllerError(res, error);
   }
 };
 
 module.exports = {
   createEvent,
   getEvents,
-  getEventById,
+  searchEvents,
   updateEvent,
   deleteEvent,
 };

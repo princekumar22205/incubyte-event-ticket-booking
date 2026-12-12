@@ -2,7 +2,7 @@ const express = require('express');
 const {
   createEvent,
   getEvents,
-  getEventById,
+  searchEvents,
   updateEvent,
   deleteEvent,
 } = require('../controllers/eventController');
@@ -11,9 +11,9 @@ const { protect, authorize } = require('../middleware/auth');
 const router = express.Router();
 
 router.get('/', getEvents);
-router.get('/:id', getEventById);
-router.post('/', protect, authorize('organizer'), createEvent);
-router.put('/:id', protect, authorize('organizer'), updateEvent);
-router.delete('/:id', protect, authorize('organizer'), deleteEvent);
+router.get('/search', searchEvents);
+router.post('/', protect, authorize('admin'), createEvent);
+router.put('/:id', protect, authorize('admin'), updateEvent);
+router.delete('/:id', protect, authorize('admin'), deleteEvent);
 
 module.exports = router;
