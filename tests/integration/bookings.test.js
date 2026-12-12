@@ -35,82 +35,129 @@ afterAll(async () => {
   await mongoose.disconnect();
 }, 20000);
 
-describe('Ticket Booking Endpoints', () => {
+describe('Event Seats & Booking Endpoints', () => {
+  let codeCounter = 1;
+
   const createSampleEvent = async (overrides = {}) => {
     const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    const seq = codeCounter++;
     return Event.create({
-      title: 'Cloud & AI Workshop',
-      description: 'Hands-on session on scalable backend systems.',
+      eventCode: `EVT-${seq}-${Date.now()}`,
+      name: `Summit ${seq}`,
+      venue: 'Bengaluru Convention Center',
+      category: 'conference',
       date: futureDate,
-      venue: 'Bengaluru Tech Hub',
       price: 500,
-      totalSeats: 20,
       availableSeats: 20,
       ...overrides,
     });
   };
 
-  describe('POST /api/bookings', () => {
+  describe('POST /api/events/:id/book', () => {
     it('should return 401 when unauthenticated', async () => {
       const event = await createSampleEvent();
       const res = await request(app)
-        .post('/api/bookings')
-        .send({ eventId: event._id.toString(), seats: 2 });
+        .post(`/api/events/${event._id}/book`)
+        .send({ tickets: 2 });
 
       expect(res.statusCode).toBe(401);
     });
 
-    it('should book tickets, decrement availableSeats atomically, and return 201', async () => {
-      const event = await createSampleEvent({ totalSeats: 10, availableSeats: 10, price: 250 });
+    it('should book tickets, decrease availableSeats atomically, and return 201', async () => {
+      const event = await createSampleEvent({ availableSeats: 10, price: 300 });
       const userId = '65f1a2b3c4d5e6f7a8b9c0d1';
-      const token = makeToken('user', userId);
 
       const res = await request(app)
-        .post('/api/bookings')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event._id.toString(), seats: 3 });
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${makeToken('user', userId)}`)
+        .send({ tickets: 3 });
 
       expect(res.statusCode).toBe(201);
       expect(res.body).toHaveProperty('booking');
-      expect(res.body.booking.seats).toBe(3);
-      expect(res.body.booking.totalPrice).toBe(750);
+      expect(res.body.booking.tickets).toBe(3);
+      expect(res.body.booking.totalPrice).toBe(900);
       expect(res.body.booking.status).toBe('confirmed');
 
       const updatedEvent = await Event.findById(event._id);
       expect(updatedEvent.availableSeats).toBe(7);
     });
 
-    it('should return 400 when requested seats exceed availableSeats', async () => {
-      const event = await createSampleEvent({ totalSeats: 5, availableSeats: 2 });
-      const token = makeToken('user');
+    it('should return 400 when requested tickets exceed availableSeats or tickets is invalid', async () => {
+      const event = await createSampleEvent({ availableSeats: 2 });
 
-      const res = await request(app)
-        .post('/api/bookings')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: event._id.toString(), seats: 4 });
+      const overbookRes = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${makeToken('user')}`)
+        .send({ tickets: 5 });
 
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toHaveProperty('message');
+      expect(overbookRes.statusCode).toBe(400);
+
+      const invalidCountRes = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${makeToken('user')}`)
+        .send({ tickets: 0 });
+
+      expect(invalidCountRes.statusCode).toBe(400);
 
       const unchangedEvent = await Event.findById(event._id);
       expect(unchangedEvent.availableSeats).toBe(2);
     });
 
     it('should return 404 when event does not exist', async () => {
-      const token = makeToken('user');
-      const nonExistentId = new mongoose.Types.ObjectId().toString();
+      const missingId = new mongoose.Types.ObjectId().toString();
 
       const res = await request(app)
-        .post('/api/bookings')
-        .set('Authorization', `Bearer ${token}`)
-        .send({ eventId: nonExistentId, seats: 1 });
+        .post(`/api/events/${missingId}/book`)
+        .set('Authorization', `Bearer ${makeToken('user')}`)
+        .send({ tickets: 1 });
 
       expect(res.statusCode).toBe(404);
     });
   });
 
-  describe('GET /api/bookings/my-bookings', () => {
-    it('should return only the authenticated user bookings with status 200', async () => {
+  describe('POST /api/events/:id/add-seats', () => {
+    it('should return 401 when unauthenticated and 403 for non-admin users', async () => {
+      const event = await createSampleEvent({ availableSeats: 10 });
+
+      const unauthRes = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .send({ seats: 50 });
+      expect(unauthRes.statusCode).toBe(401);
+
+      const forbiddenRes = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set('Authorization', `Bearer ${makeToken('user')}`)
+        .send({ seats: 50 });
+      expect(forbiddenRes.statusCode).toBe(403);
+    });
+
+    it('should add seats as admin and return 200 with updated availableSeats', async () => {
+      const event = await createSampleEvent({ availableSeats: 10 });
+
+      const res = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set('Authorization', `Bearer ${makeToken('admin')}`)
+        .send({ seats: 50 });
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toHaveProperty('event');
+      expect(res.body.event.availableSeats).toBe(60);
+    });
+
+    it('should return 400 when seats is not a positive integer', async () => {
+      const event = await createSampleEvent({ availableSeats: 10 });
+
+      const res = await request(app)
+        .post(`/api/events/${event._id}/add-seats`)
+        .set('Authorization', `Bearer ${makeToken('admin')}`)
+        .send({ seats: -10 });
+
+      expect(res.statusCode).toBe(400);
+    });
+  });
+
+  describe('GET /api/bookings/me', () => {
+    it('should return only the logged-in user bookings with status 200', async () => {
       const event = await createSampleEvent();
       const userA = '65f1a2b3c4d5e6f7a8b9c0d1';
       const userB = '65f1a2b3c4d5e6f7a8b9c0d2';
@@ -119,21 +166,21 @@ describe('Ticket Booking Endpoints', () => {
         {
           user: userA,
           event: event._id,
-          seats: 2,
+          tickets: 2,
           totalPrice: 1000,
           status: 'confirmed',
         },
         {
           user: userB,
           event: event._id,
-          seats: 1,
+          tickets: 1,
           totalPrice: 500,
           status: 'confirmed',
         },
       ]);
 
       const res = await request(app)
-        .get('/api/bookings/my-bookings')
+        .get('/api/bookings/me')
         .set('Authorization', `Bearer ${makeToken('user', userA)}`);
 
       expect(res.statusCode).toBe(200);
@@ -143,20 +190,21 @@ describe('Ticket Booking Endpoints', () => {
     });
   });
 
-  describe('PATCH /api/bookings/:id/cancel', () => {
-    it('should cancel a confirmed booking and restore availableSeats on the event', async () => {
-      const event = await createSampleEvent({ totalSeats: 10, availableSeats: 6, price: 400 });
+  describe('POST /api/bookings/:id/cancel', () => {
+    it('should cancel a booking made by the logged-in user and restore availableSeats', async () => {
+      const event = await createSampleEvent({ availableSeats: 15, price: 400 });
       const userId = '65f1a2b3c4d5e6f7a8b9c0d1';
+
       const booking = await Booking.create({
         user: userId,
         event: event._id,
-        seats: 4,
-        totalPrice: 1600,
+        tickets: 5,
+        totalPrice: 2000,
         status: 'confirmed',
       });
 
       const res = await request(app)
-        .patch(`/api/bookings/${booking._id}/cancel`)
+        .post(`/api/bookings/${booking._id}/cancel`)
         .set('Authorization', `Bearer ${makeToken('user', userId)}`);
 
       expect(res.statusCode).toBe(200);
@@ -164,24 +212,24 @@ describe('Ticket Booking Endpoints', () => {
       expect(res.body.booking.status).toBe('cancelled');
 
       const updatedEvent = await Event.findById(event._id);
-      expect(updatedEvent.availableSeats).toBe(10);
+      expect(updatedEvent.availableSeats).toBe(20);
     });
 
-    it('should return 403 when another user tries to cancel someone else booking', async () => {
-      const event = await createSampleEvent({ totalSeats: 10, availableSeats: 8 });
+    it('should return 403 when another user tries to cancel the booking', async () => {
+      const event = await createSampleEvent({ availableSeats: 18, price: 400 });
       const ownerId = '65f1a2b3c4d5e6f7a8b9c0d1';
       const otherUserId = '65f1a2b3c4d5e6f7a8b9c0d9';
 
       const booking = await Booking.create({
         user: ownerId,
         event: event._id,
-        seats: 2,
-        totalPrice: 1000,
+        tickets: 2,
+        totalPrice: 800,
         status: 'confirmed',
       });
 
       const res = await request(app)
-        .patch(`/api/bookings/${booking._id}/cancel`)
+        .post(`/api/bookings/${booking._id}/cancel`)
         .set('Authorization', `Bearer ${makeToken('user', otherUserId)}`);
 
       expect(res.statusCode).toBe(403);

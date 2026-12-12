@@ -12,10 +12,10 @@ const bookingSchema = new mongoose.Schema(
       ref: 'Event',
       required: true,
     },
-    seats: {
+    tickets: {
       type: Number,
       required: true,
-      min: [1, 'At least 1 seat must be booked'],
+      min: [1, 'At least 1 ticket must be booked'],
     },
     totalPrice: {
       type: Number,

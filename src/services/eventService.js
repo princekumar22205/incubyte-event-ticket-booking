@@ -238,6 +238,26 @@ const deleteEventById = async (id) => {
   await Event.findByIdAndDelete(id);
   return existing;
 };
+const addSeatsToEvent = async (id, seatsToAdd) => {
+  assertValidObjectId(id);
+
+  const count = Number(seatsToAdd);
+  if (!Number.isInteger(count) || count < 1) {
+    throw createHttpError('Seats must be a positive integer', 400);
+  }
+
+  const updatedEvent = await Event.findByIdAndUpdate(
+    id,
+    { $inc: { availableSeats: count } },
+    { new: true, runValidators: true }
+  );
+
+  if (!updatedEvent) {
+    throw createHttpError('Event not found', 404);
+  }
+
+  return updatedEvent;
+};
 
 module.exports = {
   createEvent,
@@ -245,4 +265,5 @@ module.exports = {
   searchEvents,
   updateEventById,
   deleteEventById,
+  addSeatsToEvent
 };

@@ -2,83 +2,82 @@ const mongoose = require('mongoose');
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 
-const createBooking = async ({ eventId, seats }, userId) => {
-  const seatCount = Number(seats);
+const createHttpError = (message, statusCode) => {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  return error;
+};
 
-  if (!eventId || !mongoose.Types.ObjectId.isValid(eventId) || !Number.isInteger(seatCount) || seatCount < 1) {
-    const error = new Error('Valid eventId and positive integer seats count are required');
-    error.statusCode = 400;
-    throw error;
+const assertValidObjectId = (id, label = 'ID') => {
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    throw createHttpError(`Invalid ${label}`, 400);
+  }
+};
+
+const bookEventTickets = async (eventId, ticketsCount, userId) => {
+  assertValidObjectId(eventId, 'event ID');
+
+  const count = Number(ticketsCount);
+  if (!Number.isInteger(count) || count < 1) {
+    throw createHttpError('Tickets must be a positive integer', 400);
   }
 
-  const existingEvent = await Event.findById(eventId);
-  if (!existingEvent) {
-    const error = new Error('Event not found');
-    error.statusCode = 404;
-    throw error;
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw createHttpError('Event not found', 404);
   }
 
   const updatedEvent = await Event.findOneAndUpdate(
-    { _id: eventId, availableSeats: { $gte: seatCount } },
-    { $inc: { availableSeats: -seatCount } },
+    { _id: eventId, availableSeats: { $gte: count } },
+    { $inc: { availableSeats: -count } },
     { new: true }
   );
 
   if (!updatedEvent) {
-    const error = new Error('Not enough available seats for this event');
-    error.statusCode = 400;
-    throw error;
+    throw createHttpError('Not enough available seats', 400);
   }
 
-  const booking = await Booking.create({
+  return Booking.create({
     user: userId,
     event: updatedEvent._id,
-    seats: seatCount,
-    totalPrice: updatedEvent.price * seatCount,
+    tickets: count,
+    totalPrice: updatedEvent.price * count,
     status: 'confirmed',
   });
-
-  return booking;
 };
 
 const getMyBookings = async (userId) => {
   return Booking.find({ user: userId }).sort({ createdAt: -1 });
 };
 
-const cancelBooking = async (bookingId, userId) => {
-  if (!mongoose.Types.ObjectId.isValid(bookingId)) {
-    const error = new Error('Invalid booking ID');
-    error.statusCode = 400;
-    throw error;
-  }
+const cancelBookingById = async (bookingId, userId) => {
+  assertValidObjectId(bookingId, 'booking ID');
 
   const booking = await Booking.findById(bookingId);
   if (!booking) {
-    const error = new Error('Booking not found');
-    error.statusCode = 404;
-    throw error;
+    throw createHttpError('Booking not found', 404);
   }
 
   if (booking.user.toString() !== userId.toString()) {
-    const error = new Error('Forbidden: you cannot cancel another user booking');
-    error.statusCode = 403;
-    throw error;
+    throw createHttpError('Forbidden: only the user who made the booking can cancel it', 403);
   }
 
   if (booking.status === 'cancelled') {
-    const error = new Error('Booking is already cancelled');
-    error.statusCode = 400;
-    throw error;
+    throw createHttpError('Booking is already cancelled', 400);
   }
 
   booking.status = 'cancelled';
   await booking.save();
 
   await Event.findByIdAndUpdate(booking.event, {
-    $inc: { availableSeats: booking.seats },
+    $inc: { availableSeats: booking.tickets },
   });
 
   return booking;
 };
 
-module.exports = { createBooking, getMyBookings, cancelBooking };
+module.exports = {
+  bookEventTickets,
+  getMyBookings,
+  cancelBookingById,
+};

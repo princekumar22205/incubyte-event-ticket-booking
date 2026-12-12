@@ -61,10 +61,23 @@ const deleteEvent = async (req, res) => {
   }
 };
 
+const addSeats = async (req, res) => {
+  try {
+    const event = await eventService.addSeatsToEvent(req.params.id, req.body.seats);
+    return res.status(200).json({
+      message: 'Seats added successfully',
+      event,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+
 module.exports = {
   createEvent,
   getEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats
 };
