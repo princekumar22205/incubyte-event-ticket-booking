@@ -1,0 +1,112 @@
+const request = require('supertest');
+const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const app = require('../../src/app');
+const Event = require('../../src/models/Event');
+
+const JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_key';
+process.env.JWT_SECRET = JWT_SECRET;
+
+const TEST_MONGO_URI =
+  process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/event-booking-test';
+
+const makeToken = (role = 'organizer', id = '65f1a2b3c4d5e6f7a8b9c0d1') =>
+  jwt.sign({ id, role }, JWT_SECRET, { expiresIn: '1h' });
+
+beforeAll(async () => {
+  await mongoose.connect(TEST_MONGO_URI, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+  });
+}, 20000);
+
+afterEach(async () => {
+  if (mongoose.connection.readyState === 1) {
+    await Event.deleteMany({});
+  }
+});
+
+afterAll(async () => {
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.dropDatabase();
+  }
+  await mongoose.disconnect();
+}, 20000);
+
+describe('Event Management Endpoints', () => {
+  const futureDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  const validEventPayload = {
+    title: 'Tech & Data Summit',
+    description: 'Annual engineering conference on distributed systems and data.',
+    date: futureDate,
+    venue: 'Bengaluru Convention Center',
+    price: 999,
+    totalSeats: 150,
+  };
+
+  describe('POST /api/events', () => {
+    it('should return 401 when unauthenticated', async () => {
+      const res = await request(app).post('/api/events').send(validEventPayload);
+
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('should return 403 when authenticated user is not an organizer', async () => {
+      const userToken = makeToken('user');
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send(validEventPayload);
+
+      expect(res.statusCode).toBe(403);
+    });
+
+    it('should create an event with availableSeats equal to totalSeats and return 201', async () => {
+      const organizerToken = makeToken('organizer');
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${organizerToken}`)
+        .send(validEventPayload);
+
+      expect(res.statusCode).toBe(201);
+      expect(res.body).toHaveProperty('event');
+      expect(res.body.event.title).toBe(validEventPayload.title);
+      expect(res.body.event.totalSeats).toBe(150);
+      expect(res.body.event.availableSeats).toBe(150);
+    });
+
+    it('should return 400 for invalid fields (negative price, zero seats, or past date)', async () => {
+      const organizerToken = makeToken('organizer');
+      const res = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${organizerToken}`)
+        .send({
+          ...validEventPayload,
+          price: -50,
+          totalSeats: 0,
+          date: '2020-01-01T00:00:00.000Z',
+        });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toHaveProperty('message');
+    });
+  });
+
+  describe('GET /api/events', () => {
+    it('should return all events with status 200', async () => {
+      await Event.create({
+        ...validEventPayload,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      const res = await request(app).get('/api/events');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toHaveProperty('events');
+      expect(Array.isArray(res.body.events)).toBe(true);
+      expect(res.body.events.length).toBe(1);
+      expect(res.body.events[0].title).toBe(validEventPayload.title);
+    });
+  });
+});
