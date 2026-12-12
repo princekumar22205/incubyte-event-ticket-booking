@@ -16,4 +16,17 @@ const register = async (req, res) => {
   }
 };
 
-module.exports = { register };
+const login = async (req, res) => {
+  try {
+    const result = await authService.loginUser(req.body);
+    return res.status(200).json({
+      message: 'Login successful',
+      ...result,
+    });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({ message: error.message });
+  }
+};
+
+module.exports = { register, login };

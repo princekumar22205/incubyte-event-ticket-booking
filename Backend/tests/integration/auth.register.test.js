@@ -1,17 +1,17 @@
 ﻿const request = require('supertest');
 const mongoose = require('mongoose');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const app = require('../../src/app');
 const User = require('../../src/models/User');
 
-let mongoServer;
+const TEST_MONGO_URI =
+  process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/event-booking-test';
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create({
-    instance: { ip: '127.0.0.1' },
+  await mongoose.connect(TEST_MONGO_URI, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
   });
-  await mongoose.connect(mongoServer.getUri());
-}, 120000);
+}, 20000);
 
 afterEach(async () => {
   if (mongoose.connection.readyState === 1) {
@@ -20,11 +20,11 @@ afterEach(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.disconnect();
-  if (mongoServer) {
-    await mongoServer.stop();
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.dropDatabase();
   }
-}, 120000);
+  await mongoose.disconnect();
+}, 20000);
 
 describe('POST /api/auth/register', () => {
   const validUser = {
