@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Event = require('../models/Event');
+const Booking = require('../models/Booking');
 
 const assertValidObjectId = (id) => {
   if (!id || !mongoose.Types.ObjectId.isValid(id)) {
@@ -174,14 +175,26 @@ const updateEventById = async (id, updates) => {
 const deleteEventById = async (id) => {
   assertValidObjectId(id);
 
-  const deleted = await Event.findByIdAndDelete(id);
-  if (!deleted) {
+  const existingEvent = await Event.findById(id);
+  if (!existingEvent) {
     const error = new Error('Event not found');
     error.statusCode = 404;
     throw error;
   }
 
-  return deleted;
+  const hasConfirmedBooking = await Booking.exists({
+    event: id,
+    status: 'confirmed',
+  });
+
+  if (hasConfirmedBooking) {
+    const error = new Error('Cannot delete an event with confirmed bookings');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  await Event.findByIdAndDelete(id);
+  return existingEvent;
 };
 
 

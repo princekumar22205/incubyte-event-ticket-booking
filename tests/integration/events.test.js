@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
 const app = require('../../src/app');
 const Event = require('../../src/models/Event');
+const Booking = require('../../src/models/Booking');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'test_jwt_secret_key';
 process.env.JWT_SECRET = JWT_SECRET;
@@ -214,6 +215,119 @@ describe('Event Management Endpoints', () => {
 
       expect(res.statusCode).toBe(400);
       expect(res.body).toHaveProperty('message');
+    });
+  });
+
+  describe('DELETE /api/events/:id', () => {
+    it('should return 401 when unauthenticated', async () => {
+      const event = await Event.create({
+        ...validEventPayload,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      const res = await request(app).delete(`/api/events/${event._id}`);
+
+      expect(res.statusCode).toBe(401);
+    });
+
+    it('should return 403 when authenticated user is not an organizer', async () => {
+      const event = await Event.create({
+        ...validEventPayload,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      const res = await request(app)
+        .delete(`/api/events/${event._id}`)
+        .set('Authorization', `Bearer ${makeToken('user')}`);
+
+      expect(res.statusCode).toBe(403);
+    });
+
+    it('should delete an event as an organizer and return 200', async () => {
+      const event = await Event.create({
+        ...validEventPayload,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      const res = await request(app)
+        .delete(`/api/events/${event._id}`)
+        .set('Authorization', `Bearer ${makeToken('organizer')}`);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toHaveProperty('message');
+
+      const deletedEvent = await Event.findById(event._id);
+      expect(deletedEvent).toBeNull();
+    });
+
+    it('should return 404 when deleting a non-existent valid ObjectId', async () => {
+      const missingId = new mongoose.Types.ObjectId().toString();
+
+      const res = await request(app)
+        .delete(`/api/events/${missingId}`)
+        .set('Authorization', `Bearer ${makeToken('organizer')}`);
+
+      expect(res.statusCode).toBe(404);
+    });
+
+    it('should return 400 when deleting with an invalid ID', async () => {
+      const res = await request(app)
+        .delete('/api/events/not-a-valid-id')
+        .set('Authorization', `Bearer ${makeToken('organizer')}`);
+
+      expect(res.statusCode).toBe(400);
+    });
+
+    it('should return 409 when deleting an event that has confirmed bookings', async () => {
+      const event = await Event.create({
+        ...validEventPayload,
+        totalSeats: 10,
+        availableSeats: 7,
+      });
+
+      await Booking.create({
+        user: new mongoose.Types.ObjectId(),
+        event: event._id,
+        seats: 3,
+        totalPrice: event.price * 3,
+        status: 'confirmed',
+      });
+
+      const res = await request(app)
+        .delete(`/api/events/${event._id}`)
+        .set('Authorization', `Bearer ${makeToken('organizer')}`);
+
+      expect([400, 409]).toContain(res.statusCode);
+      expect(res.body).toHaveProperty('message');
+
+      const stillExistingEvent = await Event.findById(event._id);
+      expect(stillExistingEvent).not.toBeNull();
+    });
+
+    it('should allow deleting an event when its bookings are cancelled', async () => {
+      const event = await Event.create({
+        ...validEventPayload,
+        totalSeats: 10,
+        availableSeats: 10,
+      });
+
+      await Booking.create({
+        user: new mongoose.Types.ObjectId(),
+        event: event._id,
+        seats: 2,
+        totalPrice: event.price * 2,
+        status: 'cancelled',
+      });
+
+      const res = await request(app)
+        .delete(`/api/events/${event._id}`)
+        .set('Authorization', `Bearer ${makeToken('organizer')}`);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toHaveProperty('message');
+
+      const deletedEvent = await Event.findById(event._id);
+      expect(deletedEvent).toBeNull();
     });
   });
 });
