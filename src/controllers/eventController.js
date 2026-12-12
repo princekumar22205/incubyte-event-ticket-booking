@@ -18,7 +18,7 @@ const createEvent = async (req, res) => {
 
 const getEvents = async (req, res) => {
   try {
-    const events = await eventService.getAllEvents();
+    const events = await eventService.getAllEvents(req.query);
     return res.status(200).json({ events });
   } catch (error) {
     const status = error.statusCode || 500;
@@ -35,6 +35,8 @@ const getEventById = async (req, res) => {
     return res.status(status).json({ message: error.message });
   }
 };
+
+
 
 const updateEvent = async (req, res) => {
   try {

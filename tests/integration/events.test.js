@@ -108,8 +108,83 @@ describe('Event Management Endpoints', () => {
       expect(res.body.events.length).toBe(1);
       expect(res.body.events[0].title).toBe(validEventPayload.title);
     });
+
+    it('should filter events by search query across title and description', async () => {
+      await Event.create([
+        {
+          ...validEventPayload,
+          title: 'Distributed Systems Summit',
+          description: 'Deep dive into event-driven microservices.',
+          availableSeats: validEventPayload.totalSeats,
+        },
+        {
+          ...validEventPayload,
+          title: 'Acoustic Night',
+          description: 'Live indie music evening.',
+          venue: 'Delhi Amphitheatre',
+          availableSeats: validEventPayload.totalSeats,
+        },
+      ]);
+
+      const res = await request(app).get('/api/events?search=microservices');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.events.length).toBe(1);
+      expect(res.body.events[0].title).toBe('Distributed Systems Summit');
+    });
+
+    it('should filter events by venue case-insensitively', async () => {
+      await Event.create([
+        {
+          ...validEventPayload,
+          title: 'Bengaluru Cloud Meetup',
+          venue: 'Bengaluru Convention Center',
+          availableSeats: validEventPayload.totalSeats,
+        },
+        {
+          ...validEventPayload,
+          title: 'Mumbai Product Forum',
+          venue: 'Mumbai Grand Hall',
+          availableSeats: validEventPayload.totalSeats,
+        },
+      ]);
+
+      const res = await request(app).get('/api/events?venue=bengaluru');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.events.length).toBe(1);
+      expect(res.body.events[0].title).toBe('Bengaluru Cloud Meetup');
+    });
+
+    it('should return only future events when upcoming=true is passed', async () => {
+      const futureEventDate = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+      const pastEventDate = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+
+      await Event.create({
+        ...validEventPayload,
+        title: 'Upcoming Dev Conference',
+        date: futureEventDate,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      // Bypass schema validator for seed test data by inserting directly via collection
+      await Event.collection.insertOne({
+        ...validEventPayload,
+        title: 'Past Dev Meetup',
+        date: pastEventDate,
+        availableSeats: validEventPayload.totalSeats,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const res = await request(app).get('/api/events?upcoming=true');
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.events.length).toBe(1);
+      expect(res.body.events[0].title).toBe('Upcoming Dev Conference');
+    });
   });
-  
+
   describe('GET /api/events/:id', () => {
     it('should return a single event with status 200 when found', async () => {
       const createdEvent = await Event.create({

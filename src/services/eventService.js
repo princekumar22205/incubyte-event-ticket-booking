@@ -53,8 +53,25 @@ const createEvent = async (payload, userId) => {
   return event;
 };
 
-const getAllEvents = async () => {
-  return Event.find().sort({ date: 1 });
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const getAllEvents = async ({ search, venue, upcoming } = {}) => {
+  const filter = {};
+
+  if (search && String(search).trim()) {
+    const safePattern = new RegExp(escapeRegex(String(search).trim()), 'i');
+    filter.$or = [{ title: safePattern }, { description: safePattern }];
+  }
+
+  if (venue && String(venue).trim()) {
+    filter.venue = new RegExp(escapeRegex(String(venue).trim()), 'i');
+  }
+
+  if (upcoming === true || String(upcoming).toLowerCase() === 'true') {
+    filter.date = { $gt: new Date() };
+  }
+
+  return Event.find(filter).sort({ date: 1 });
 };
 
 const getEventById = async (id) => {
@@ -166,6 +183,7 @@ const deleteEventById = async (id) => {
 
   return deleted;
 };
+
 
 module.exports = {
   createEvent,
