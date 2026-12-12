@@ -26,4 +26,14 @@ const getEvents = async (req, res) => {
   }
 };
 
-module.exports = { createEvent, getEvents };
+const getEventById = async (req, res) => {
+  try {
+    const event = await eventService.getEventById(req.params.id);
+    return res.status(200).json({ event });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    return res.status(status).json({ message: error.message });
+  }
+};
+
+module.exports = { createEvent, getEvents, getEventById };

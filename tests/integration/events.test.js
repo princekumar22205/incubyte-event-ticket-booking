@@ -109,4 +109,36 @@ describe('Event Management Endpoints', () => {
       expect(res.body.events[0].title).toBe(validEventPayload.title);
     });
   });
+  
+  describe('GET /api/events/:id', () => {
+    it('should return a single event with status 200 when found', async () => {
+      const createdEvent = await Event.create({
+        ...validEventPayload,
+        availableSeats: validEventPayload.totalSeats,
+      });
+
+      const res = await request(app).get(`/api/events/${createdEvent._id}`);
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body).toHaveProperty('event');
+      expect(res.body.event._id).toBe(createdEvent._id.toString());
+      expect(res.body.event.title).toBe(validEventPayload.title);
+    });
+
+    it('should return 404 when no event exists for a valid ObjectId', async () => {
+      const missingId = new mongoose.Types.ObjectId().toString();
+
+      const res = await request(app).get(`/api/events/${missingId}`);
+
+      expect(res.statusCode).toBe(404);
+      expect(res.body).toHaveProperty('message');
+    });
+
+    it('should return 400 when event ID format is invalid', async () => {
+      const res = await request(app).get('/api/events/not-a-valid-id');
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toHaveProperty('message');
+    });
+  });
 });

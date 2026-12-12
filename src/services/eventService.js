@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Event = require('../models/Event');
 
 const createEvent = async (payload, userId) => {
@@ -48,4 +49,21 @@ const getAllEvents = async () => {
   return Event.find().sort({ date: 1 });
 };
 
-module.exports = { createEvent, getAllEvents };
+const getEventById = async (id) => {
+  if (!id || !mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error('Invalid event ID');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const event = await Event.findById(id);
+  if (!event) {
+    const error = new Error('Event not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return event;
+};
+
+module.exports = { createEvent, getAllEvents, getEventById };
