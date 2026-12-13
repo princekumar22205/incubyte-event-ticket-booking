@@ -1,3 +1,5 @@
+require('dotenv').config();
+const os = require('os');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
@@ -14,6 +16,7 @@ beforeAll(async () => {
   await mongoose.connect(TEST_MONGO_URI, {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000,
+    runtimeAdapters: { os },
   });
 }, 20000);
 
@@ -25,7 +28,7 @@ afterEach(async () => {
 
 afterAll(async () => {
   if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
+    await User.deleteMany({});
   }
   await mongoose.disconnect();
 }, 20000);
