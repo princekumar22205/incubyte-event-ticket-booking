@@ -1,0 +1,1635 @@
+[33mcommit 23123be5284a11502380ddee90c039fbc8dc57a1[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: prince kumar <princekumar22205@gmail.com>
+Date:   Sun Dec 13 13:08:33 2026 +0530
+
+    chore: remove duplicate root src and tests folders after merge
+    
+    Keep backend files consolidated under Backend/ and frontend files under frontend/.
+    
+    Co-authored-by: Gemini <gemini@users.noreply.github.com>
+
+ src/app.js                                |  25 [31m---[m
+ src/config/db.js                          |  14 [31m--[m
+ src/controllers/authController.js         |  32 [31m---[m
+ src/controllers/bookingController.js      |  52 [31m-----[m
+ src/controllers/eventController.js        |  83 [31m--------[m
+ src/middleware/auth.js                    |  35 [31m----[m
+ src/models/Booking.js                     |  34 [31m---[m
+ src/models/Event.js                       |  56 [31m-----[m
+ src/models/User.js                        |  39 [31m----[m
+ src/routes/authRoutes.js                  |   9 [31m-[m
+ src/routes/bookingRoutes.js               |  10 [31m-[m
+ src/routes/eventRoutes.js                 |  23 [31m---[m
+ src/server.js                             |  21 [31m--[m
+ src/services/authService.js               |  66 [31m------[m
+ src/services/bookingService.js            |  83 [31m--------[m
+ src/services/eventService.js              | 269 [31m------------------------[m
+ tests/integration/auth.login.test.js      |  96 [31m---------[m
+ tests/integration/auth.middleware.test.js | 106 [31m----------[m
+ tests/integration/auth.register.test.js   |  69 [31m-------[m
+ tests/integration/bookings.test.js        | 238 [31m---------------------[m
+ tests/integration/events.test.js          | 333 [31m------------------------------[m
+ 21 files changed, 1693 deletions(-)
+
+[33mcommit 4767262c261f6c7e84cdc3f723146cbe870e5388[m
+Merge: 2f84e30 b2eefe1
+Author: prince kumar <princekumar22205@gmail.com>
+Date:   Sun Dec 13 13:02:46 2026 +0530
+
+    Merge remote-tracking branch 'origin/main'
+    
+    # Conflicts:
+    #       .env
+    #       Backend/node_modules/mongodb/lib/client-side-encryption/kms_options.js
+    #       node_modules/@standard-schema/spec/LICENSE
+    #       node_modules/@standard-schema/spec/README.md
+    #       node_modules/@standard-schema/spec/dist/index.cjs
+    #       node_modules/@standard-schema/spec/dist/index.d.cts
+    #       node_modules/@standard-schema/spec/dist/index.d.ts
+    #       node_modules/@standard-schema/spec/package.json
+    #       node_modules/bson/vendor/base64/LICENSE-MIT.txt
+    #       node_modules/bson/vendor/base64/README.md
+    #       node_modules/bson/vendor/base64/base64.js
+    #       node_modules/bson/vendor/base64/package.json
+    #       node_modules/bson/vendor/text-encoding/LICENSE.md
+    #       node_modules/bson/vendor/text-encoding/README.md
+    #       node_modules/bson/vendor/text-encoding/index.js
+    #       node_modules/bson/vendor/text-encoding/lib/encoding-indexes.js
+    #       node_modules/bson/vendor/text-encoding/lib/encoding.js
+    #       node_modules/bson/vendor/text-encoding/package.json
+    #       node_modules/mongodb/lib/beta.d.ts
+    #       node_modules/mongodb/lib/beta.js
+    #       node_modules/mongodb/lib/beta.js.map
+    #       node_modules/mongodb/lib/client-side-encryption/crypto_callbacks.js
+    #       node_modules/mongodb/lib/client-side-encryption/crypto_callbacks.js.map
+    #       node_modules/mongodb/lib/client-side-encryption/kms_options.js
+    #       node_modules/mongodb/lib/client-side-encryption/kms_options.js.map
+    #       node_modules/mongodb/lib/cmap/auth/aws4.js
+    #       node_modules/mongodb/lib/cmap/auth/aws4.js.map
+    #       node_modules/mongodb/lib/operations/end_sessions.js
+    #       node_modules/mongodb/lib/operations/end_sessions.js.map
+    #       node_modules/mongodb/lib/resource_management.js
+    #       node_modules/mongodb/lib/resource_management.js.map
+    #       node_modules/mongodb/lib/runtime_adapters.js
+    #       node_modules/mongodb/lib/runtime_adapters.js.map
+    #       node_modules/mongodb/src/beta.ts
+    #       node_modules/mongodb/src/client-side-encryption/crypto_callbacks.ts
+    #       node_modules/mongodb/src/client-side-encryption/kms_options.ts
+    #       node_modules/mongodb/src/cmap/auth/aws4.ts
+    #       node_modules/mongodb/src/operations/end_sessions.ts
+    #       node_modules/mongodb/src/resource_management.ts
+    #       node_modules/mongodb/src/runtime_adapters.ts
+    #       node_modules/mongoose/browser.js
+    #       node_modules/mongoose/dist/browser.umd.js
+    #       node_modules/mongoose/eslint.config.mjs
+    #       node_modules/mongoose/lib/browser.js
+    #       node_modules/mongoose/lib/browserDocument.js
+    #       node_modules/mongoose/lib/defaults/schemaDefaultsCache.js
+    #       node_modules/mongoose/lib/documentProvider.js
+    #       node_modules/mongoose/lib/drivers/browser/binary.js
+    #       node_modules/mongoose/lib/drivers/browser/decimal128.js
+    #       node_modules/mongoose/lib/drivers/browser/index.js
+    #       node_modules/mongoose/lib/drivers/browser/objectid.js
+    #       node_modules/mongoose/lib/filters/operators.js
+    #       node_modules/mongoose/lib/helpers/buildMiddlewareFilter.js
+    #       node_modules/mongoose/lib/helpers/createJSONSchemaTypeDefinition.js
+    #       node_modules/mongoose/lib/helpers/cursor/waitForInitialization.js
+    #       node_modules/mongoose/lib/helpers/discriminator/getDiscriminatorValueFromFilter.js
+    #       node_modules/mongoose/lib/helpers/document/isInPathsToSave.js
+    #       node_modules/mongoose/lib/helpers/document/toObjectRecursive.js
+    #       node_modules/mongoose/lib/helpers/getInheritedProperty.js
+    #       node_modules/mongoose/lib/helpers/getOwnProperty.js
+    #       node_modules/mongoose/lib/helpers/isMongooseDocument.js
+    #       node_modules/mongoose/lib/helpers/pathTrie.js
+    #       node_modules/mongoose/lib/helpers/populate/setInheritedReadOptions.js
+    #       node_modules/mongoose/lib/helpers/populate/splitPopulateQuery.js
+    #       node_modules/mongoose/lib/helpers/promiseOrCallback.js
+    #       node_modules/mongoose/lib/helpers/query/cloneMongooseOptions.js
+    #       node_modules/mongoose/lib/helpers/schematype/getConditionalHandler.js
+    #       node_modules/mongoose/lib/plugins/validateBeforeSave.js
+    #       node_modules/mongoose/lib/standardSchema/convertErrorToIssues.js
+    #       node_modules/mongoose/lib/tracing.js
+    #       node_modules/mongoose/node_modules/mongodb/LICENSE.md
+    #       node_modules/mongoose/node_modules/mongodb/README.md
+    #       node_modules/mongoose/node_modules/mongodb/etc/prepare.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/admin.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/admin.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/beta.d.ts
+    #       node_modules/mongoose/node_modules/mongodb/lib/beta.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/beta.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/bson.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/bson.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/common.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/common.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/ordered.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/ordered.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/unordered.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/bulk/unordered.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/change_stream.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/change_stream.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/auto_encrypter.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/auto_encrypter.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/client_encryption.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/client_encryption.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/crypto_callbacks.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/crypto_callbacks.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/errors.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/errors.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/mongocryptd_manager.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/mongocryptd_manager.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/aws.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/aws.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/azure.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/azure.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/gcp.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/gcp.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/index.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/providers/index.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/state_machine.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/client-side-encryption/state_machine.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/auth_provider.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/auth_provider.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/aws_temporary_credentials.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/aws_temporary_credentials.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/gssapi.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/gssapi.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongo_credentials.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongo_credentials.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_aws.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_aws.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/automated_callback_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/automated_callback_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/azure_machine_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/azure_machine_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/callback_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/callback_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/command_builders.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/command_builders.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/gcp_machine_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/gcp_machine_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/human_callback_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/human_callback_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/k8s_machine_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/k8s_machine_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/token_cache.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/token_cache.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/token_machine_workflow.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/mongodb_oidc/token_machine_workflow.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/plain.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/plain.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/providers.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/providers.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/scram.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/scram.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/x509.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/auth/x509.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/command_monitoring_events.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/command_monitoring_events.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/commands.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/commands.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connect.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connect.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection_pool.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection_pool.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection_pool_events.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/connection_pool_events.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/errors.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/errors.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/handshake/client_metadata.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/handshake/client_metadata.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/metrics.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/metrics.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/stream_description.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/stream_description.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/compression.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/compression.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/constants.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/constants.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/on_data.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/on_data.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/responses.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/responses.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/shared.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cmap/wire_protocol/shared.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/collection.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/collection.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/connection_string.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/connection_string.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/constants.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/constants.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/abstract_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/aggregation_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/aggregation_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/change_stream_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/change_stream_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/client_bulk_write_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/client_bulk_write_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/explainable_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/explainable_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/find_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/find_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_collections_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_collections_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_indexes_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_indexes_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_search_indexes_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/list_search_indexes_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/run_command_cursor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/cursor/run_command_cursor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/db.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/db.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/deps.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/deps.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/encrypter.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/encrypter.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/error.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/error.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/explain.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/explain.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/download.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/download.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/index.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/index.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/upload.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/gridfs/upload.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/index.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/index.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_client.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_client.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_client_auth_providers.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_client_auth_providers.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_logger.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_logger.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_types.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/mongo_types.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/aggregate.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/aggregate.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/client_bulk_write.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/client_bulk_write.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/command_builder.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/command_builder.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/common.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/common.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/executor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/executor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/results_merger.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/client_bulk_write/results_merger.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/command.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/command.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/count.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/count.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/create_collection.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/create_collection.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/delete.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/delete.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/distinct.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/distinct.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/drop.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/drop.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/estimated_document_count.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/estimated_document_count.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/execute_operation.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/find.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/find.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/find_and_modify.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/find_and_modify.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/get_more.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/get_more.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/indexes.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/indexes.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/insert.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/insert.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/kill_cursors.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/kill_cursors.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/list_collections.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/list_collections.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/list_databases.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/list_databases.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/operation.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/operation.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/profiling_level.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/profiling_level.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/remove_user.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/remove_user.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/rename.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/rename.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/run_command.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/run_command.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/create.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/create.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/drop.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/drop.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/update.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/search_indexes/update.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/set_profiling_level.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/set_profiling_level.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/stats.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/stats.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/update.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/update.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/validate_collection.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/operations/validate_collection.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/read_concern.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/read_concern.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/read_preference.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/read_preference.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/resource_management.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/resource_management.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/common.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/common.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/events.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/events.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/monitor.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/monitor.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_description.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_description.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_selection.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_selection.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_selection_events.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/server_selection_events.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/srv_polling.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/srv_polling.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/topology.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/topology.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/topology_description.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sdam/topology_description.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sessions.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sessions.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/sort.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/sort.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/timeout.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/timeout.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/transactions.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/transactions.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/utils.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/utils.js.map
+    #       node_modules/mongoose/node_modules/mongodb/lib/write_concern.js
+    #       node_modules/mongoose/node_modules/mongodb/lib/write_concern.js.map
+    #       node_modules/mongoose/node_modules/mongodb/mongodb.d.ts
+    #       node_modules/mongoose/node_modules/mongodb/package.json
+    #       node_modules/mongoose/node_modules/mongodb/src/admin.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/beta.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/bson.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/bulk/common.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/bulk/ordered.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/bulk/unordered.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/change_stream.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/auto_encrypter.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/client_encryption.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/crypto_callbacks.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/errors.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/mongocryptd_manager.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/providers/aws.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/providers/azure.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/providers/gcp.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/providers/index.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/client-side-encryption/state_machine.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/auth_provider.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/aws_temporary_credentials.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/gssapi.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongo_credentials.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_aws.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/automated_callback_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/azure_machine_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/callback_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/command_builders.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/gcp_machine_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/human_callback_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/k8s_machine_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/token_cache.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/mongodb_oidc/token_machine_workflow.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/plain.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/providers.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/scram.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/auth/x509.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/command_monitoring_events.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/commands.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/connect.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/connection.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/connection_pool.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/connection_pool_events.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/errors.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/handshake/client_metadata.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/metrics.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/stream_description.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/compression.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/constants.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/on_data.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/on_demand/document.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/responses.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cmap/wire_protocol/shared.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/collection.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/connection_string.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/constants.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/abstract_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/aggregation_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/change_stream_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/client_bulk_write_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/explainable_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/find_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/list_collections_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/list_indexes_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/list_search_indexes_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/cursor/run_command_cursor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/db.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/deps.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/encrypter.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/error.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/explain.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/gridfs/download.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/gridfs/index.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/gridfs/upload.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/index.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/mongo_client.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/mongo_client_auth_providers.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/mongo_logger.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/mongo_types.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/aggregate.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/client_bulk_write/client_bulk_write.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/client_bulk_write/command_builder.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/client_bulk_write/common.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/client_bulk_write/executor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/client_bulk_write/results_merger.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/command.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/count.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/create_collection.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/delete.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/distinct.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/drop.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/estimated_document_count.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/execute_operation.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/find.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/find_and_modify.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/get_more.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/indexes.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/insert.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/kill_cursors.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/list_collections.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/list_databases.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/operation.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/profiling_level.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/remove_user.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/rename.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/run_command.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/search_indexes/create.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/search_indexes/drop.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/search_indexes/update.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/set_profiling_level.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/stats.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/update.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/operations/validate_collection.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/read_concern.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/read_preference.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/resource_management.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/common.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/events.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/monitor.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/server.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/server_description.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/server_selection.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/server_selection_events.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/srv_polling.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/topology.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sdam/topology_description.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sessions.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/sort.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/timeout.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/transactions.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/utils.ts
+    #       node_modules/mongoose/node_modules/mongodb/src/write_concern.ts
+    #       node_modules/mongoose/node_modules/mongodb/tsconfig.json
+    #       node_modules/mongoose/types/inferhydrateddoctype.d.ts
+    #       node_modules/mongoose/types/tracing.d.ts
+    #       src/app.js
+    #       src/config/db.js
+    #       src/controllers/authController.js
+    #       src/controllers/bookingController.js
+    #       src/controllers/eventController.js
+    #       src/middleware/auth.js
+    #       src/models/Booking.js
+    #       src/models/Event.js
+    #       src/models/User.js
+    #       src/routes/authRoutes.js
+    #       src/routes/bookingRoutes.js
+    #       src/routes/eventRoutes.js
+    #       src/server.js
+    #       src/services/authService.js
+    #       src/services/bookingService.js
+    #       src/services/eventService.js
+    #       tests/integration/auth.login.test.js
+    #       tests/integration/auth.middleware.test.js
+    #       tests/integration/auth.register.test.js
+    #       tests/integration/bookings.test.js
+    #       tests/integration/events.test.js
+
+[33mcommit 2f84e30b9adac80aa3472a22c16f8aac24194492[m
+Author: prince kumar <princekumar22205@gmail.com>
+Date:   Sun Dec 13 12:12:19 2026 +0530
+
+    feat(frontend): add React and Tailwind CSS client for event booking
+    
+    Add Vite + Tailwind setup with /api proxy, AuthContext JWT handling, EventCard and EventFormModal components, and Events, My Bookings, Login, Register, and Admin views.
+    
+    Co-authored-by: Gemini <gemini@users.noreply.github.com>
+
+ Backend/.env                                       |    4 [32m+[m
+ Backend/README.md                                  |  Bin [31m0[m -> [32m4642[m bytes
+ Backend/node_modules/.package-lock.json            |  176 [32m+[m[31m-[m
+ Backend/node_modules/@standard-schema/spec/LICENSE |   21 [31m-[m
+ .../node_modules/@standard-schema/spec/README.md   |  198 [31m-[m
+ .../@standard-schema/spec/dist/index.cjs           |   18 [31m-[m
+ .../@standard-schema/spec/dist/index.d.cts         |  119 [31m-[m
+ .../@standard-schema/spec/dist/index.d.ts          |  119 [31m-[m
+ .../@standard-schema/spec/package.json             |   52 [31m-[m
+ Backend/node_modules/@types/whatwg-url/README.md   |    2 [32m+[m[31m-[m
+ Backend/node_modules/@types/whatwg-url/index.d.ts  |    7 [32m+[m[31m-[m
+ .../node_modules/@types/whatwg-url/package.json    |    7 [32m+[m[31m-[m
+ Backend/node_modules/bson/README.md                |   59 [32m+[m[31m-[m
+ Backend/node_modules/bson/bson.d.ts                |  240 [32m+[m[31m-[m
+ Backend/node_modules/bson/etc/prepare.js           |    5 [31m-[m
+ Backend/node_modules/bson/lib/bson.bundle.js       | 1323 [32m++[m[31m-[m
+ Backend/node_modules/bson/lib/bson.bundle.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/lib/bson.cjs             | 1323 [32m++[m[31m-[m
+ Backend/node_modules/bson/lib/bson.cjs.map         |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/lib/bson.mjs             | 1325 [32m++[m[31m-[m
+ Backend/node_modules/bson/lib/bson.mjs.map         |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/lib/bson.node.mjs        | 1331 [32m++[m[31m-[m
+ Backend/node_modules/bson/lib/bson.node.mjs.map    |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/lib/bson.rn.cjs          | 1328 [32m++[m[31m-[m
+ Backend/node_modules/bson/lib/bson.rn.cjs.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/package.json             |   28 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/binary.ts            |    9 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/bson.ts              |   15 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/bson_value.ts        |   25 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/constants.ts         |    2 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/extended_json.ts     |   93 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/long.ts              |   16 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/objectid.ts          |  291 [32m+[m[31m-[m
+ .../node_modules/bson/src/parser/calculate_size.ts |  205 [32m+[m[31m-[m
+ .../node_modules/bson/src/parser/deserializer.ts   |  294 [32m+[m[31m-[m
+ .../bson/src/parser/on_demand/parse_to_elements.ts |   17 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/parser/serializer.ts |  751 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/regexp.ts            |    2 [31m-[m
+ Backend/node_modules/bson/src/timestamp.ts         |  174 [32m+[m[31m-[m
+ Backend/node_modules/bson/src/utils/byte_utils.ts  |   21 [32m+[m[31m-[m
+ .../node_modules/bson/src/utils/node_byte_utils.ts |   71 [32m+[m[31m-[m
+ .../node_modules/bson/src/utils/number_utils.ts    |   17 [32m+[m[31m-[m
+ .../node_modules/bson/src/utils/web_byte_utils.ts  |   98 [32m+[m[31m-[m
+ .../bson/vendor/base64/LICENSE-MIT.txt             |   20 [32m+[m
+ Backend/node_modules/bson/vendor/base64/README.md  |  112 [32m+[m
+ Backend/node_modules/bson/vendor/base64/base64.js  |  157 [32m+[m
+ .../node_modules/bson/vendor/base64/package.json   |   43 [32m+[m
+ .../bson/vendor/text-encoding/LICENSE.md           |  237 [32m+[m
+ .../bson/vendor/text-encoding/README.md            |  111 [32m+[m
+ .../bson/vendor/text-encoding/index.js             |    9 [32m+[m
+ .../vendor/text-encoding/lib/encoding-indexes.js   |   47 [32m+[m
+ .../bson/vendor/text-encoding/lib/encoding.js      | 3301 [32m+++++++[m
+ .../bson/vendor/text-encoding/package.json         |   37 [32m+[m
+ Backend/node_modules/kareem/CHANGELOG.md           |   32 [31m-[m
+ Backend/node_modules/kareem/README.md              |  427 [32m+[m[31m-[m
+ Backend/node_modules/kareem/index.d.ts             |   54 [32m+[m[31m-[m
+ Backend/node_modules/kareem/index.js               |  587 [32m+[m[31m-[m
+ Backend/node_modules/kareem/package.json           |    7 [32m+[m[31m-[m
+ .../mongodb-connection-string-url/README.md        |   13 [31m-[m
+ .../mongodb-connection-string-url/lib/index.d.ts   |    1 [31m-[m
+ .../mongodb-connection-string-url/lib/index.js     |   74 [32m+[m[31m-[m
+ .../mongodb-connection-string-url/lib/index.js.map |    2 [32m+[m[31m-[m
+ .../mongodb-connection-string-url/lib/redact.js    |   49 [32m+[m[31m-[m
+ .../lib/redact.js.map                              |    2 [32m+[m[31m-[m
+ .../mongodb-connection-string-url/package.json     |   56 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/README.md             |   66 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/beta.d.ts         | 8953 [32m+++++++++++++++++++[m
+ Backend/node_modules/mongodb/lib/beta.js           |   21 [32m+[m
+ Backend/node_modules/mongodb/lib/beta.js.map       |    1 [32m+[m
+ Backend/node_modules/mongodb/lib/bson.js           |   38 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/bson.js.map       |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/bulk/common.js    |   48 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/bulk/common.js.map    |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/bulk/ordered.js   |   32 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/bulk/ordered.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/bulk/unordered.js |   34 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/bulk/unordered.js.map |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/change_stream.js  |  129 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/change_stream.js.map  |    2 [32m+[m[31m-[m
+ .../lib/client-side-encryption/auto_encrypter.js   |   45 [32m+[m[31m-[m
+ .../client-side-encryption/auto_encrypter.js.map   |    2 [32m+[m[31m-[m
+ .../client-side-encryption/client_encryption.js    |   35 [32m+[m[31m-[m
+ .../client_encryption.js.map                       |    2 [32m+[m[31m-[m
+ .../lib/client-side-encryption/crypto_callbacks.js |   81 [32m+[m
+ .../client-side-encryption/crypto_callbacks.js.map |    1 [32m+[m
+ .../mongodb/lib/client-side-encryption/errors.js   |    4 [32m+[m[31m-[m
+ .../lib/client-side-encryption/errors.js.map       |    2 [32m+[m[31m-[m
+ .../lib/client-side-encryption/kms_options.js.map  |    1 [31m-[m
+ .../client-side-encryption/mongocryptd_manager.js  |    2 [32m+[m[31m-[m
+ .../mongocryptd_manager.js.map                     |    2 [32m+[m[31m-[m
+ .../lib/client-side-encryption/state_machine.js    |   62 [32m+[m[31m-[m
+ .../client-side-encryption/state_machine.js.map    |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/cmap/auth/aws4.js |  161 [31m-[m
+ .../node_modules/mongodb/lib/cmap/auth/aws4.js.map |    1 [31m-[m
+ .../lib/cmap/auth/aws_temporary_credentials.js     |   69 [32m+[m[31m-[m
+ .../lib/cmap/auth/aws_temporary_credentials.js.map |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/auth/gssapi.js   |   11 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/gssapi.js.map            |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongo_credentials.js     |   57 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongo_credentials.js.map |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongodb_aws.js           |   40 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongodb_aws.js.map       |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongodb_oidc.js          |    8 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/mongodb_oidc.js.map      |    2 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/azure_machine_workflow.js    |    6 [32m+[m[31m-[m
+ .../mongodb_oidc/azure_machine_workflow.js.map     |    2 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/callback_workflow.js    |   15 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/callback_workflow.js.map     |    2 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/gcp_machine_workflow.js |    6 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/gcp_machine_workflow.js.map  |    2 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/k8s_machine_workflow.js |    7 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/k8s_machine_workflow.js.map  |    2 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/token_machine_workflow.js    |    7 [32m+[m[31m-[m
+ .../mongodb_oidc/token_machine_workflow.js.map     |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/auth/plain.js    |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/plain.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/providers.js             |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/providers.js.map         |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/auth/scram.js    |  104 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/auth/scram.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/command_monitoring_events.js  |   13 [32m+[m[31m-[m
+ .../lib/cmap/command_monitoring_events.js.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/cmap/commands.js  |   98 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/commands.js.map  |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/cmap/connect.js   |   40 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/connect.js.map   |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/connection.js    |   72 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/connection.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/connection_pool.js            |  134 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/connection_pool.js.map        |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/connection_pool_events.js     |    6 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/connection_pool_events.js.map |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/cmap/errors.js    |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/errors.js.map    |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/handshake/client_metadata.js  |   29 [32m+[m[31m-[m
+ .../lib/cmap/handshake/client_metadata.js.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/cmap/metrics.js   |    6 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cmap/metrics.js.map   |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/wire_protocol/compression.js  |   38 [32m+[m[31m-[m
+ .../lib/cmap/wire_protocol/compression.js.map      |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/wire_protocol/constants.js    |   12 [32m+[m[31m-[m
+ .../lib/cmap/wire_protocol/constants.js.map        |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/wire_protocol/on_data.js      |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/on_data.js.map  |    2 [32m+[m[31m-[m
+ .../lib/cmap/wire_protocol/on_demand/document.js   |   18 [32m+[m[31m-[m
+ .../cmap/wire_protocol/on_demand/document.js.map   |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cmap/wire_protocol/responses.js    |    4 [32m+[m[31m-[m
+ .../lib/cmap/wire_protocol/responses.js.map        |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/collection.js     |   87 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/collection.js.map |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/connection_string.js  |  238 [32m+[m[31m-[m
+ .../mongodb/lib/connection_string.js.map           |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/abstract_cursor.js          |   78 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/abstract_cursor.js.map      |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/change_stream_cursor.js     |    4 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/change_stream_cursor.js.map |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/cursor/find_cursor.js |   63 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/find_cursor.js.map          |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/run_command_cursor.js       |    2 [32m+[m[31m-[m
+ .../mongodb/lib/cursor/run_command_cursor.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/db.js             |   15 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/db.js.map         |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/deps.js           |   49 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/deps.js.map       |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/error.js          |   43 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/error.js.map      |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/gridfs/download.js    |   21 [32m+[m[31m-[m
+ .../mongodb/lib/gridfs/download.js.map             |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/gridfs/index.js   |   26 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/gridfs/index.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/gridfs/upload.js  |   59 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/gridfs/upload.js.map  |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/index.js          |    6 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/index.js.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/mongo_client.js   |  113 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/mongo_client.js.map   |    2 [32m+[m[31m-[m
+ .../mongodb/lib/mongo_client_auth_providers.js     |    6 [32m+[m
+ .../mongodb/lib/mongo_client_auth_providers.js.map |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/mongo_logger.js   |   16 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/mongo_logger.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/mongo_types.js    |    3 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/mongo_types.js.map    |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/aggregate.js            |    3 [32m+[m
+ .../mongodb/lib/operations/aggregate.js.map        |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/command.js.map          |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/count.js.map            |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/create_collection.js    |    3 [32m+[m[31m-[m
+ .../lib/operations/create_collection.js.map        |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/operations/delete.js  |   17 [32m+[m[31m-[m
+ .../mongodb/lib/operations/delete.js.map           |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/operations/drop.js    |   15 [32m+[m[31m-[m
+ .../mongodb/lib/operations/drop.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/end_sessions.js         |   34 [31m-[m
+ .../mongodb/lib/operations/end_sessions.js.map     |    1 [31m-[m
+ .../mongodb/lib/operations/execute_operation.js    |  193 [32m+[m[31m-[m
+ .../lib/operations/execute_operation.js.map        |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/find.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/find_and_modify.js      |    6 [32m+[m[31m-[m
+ .../mongodb/lib/operations/find_and_modify.js.map  |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/get_more.js             |    5 [32m+[m[31m-[m
+ .../mongodb/lib/operations/get_more.js.map         |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/operations/indexes.js |   73 [32m+[m[31m-[m
+ .../mongodb/lib/operations/indexes.js.map          |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/operations/insert.js  |    8 [32m+[m[31m-[m
+ .../mongodb/lib/operations/insert.js.map           |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/list_collections.js     |    5 [32m+[m[31m-[m
+ .../mongodb/lib/operations/list_collections.js.map |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/list_databases.js       |    4 [32m+[m[31m-[m
+ .../mongodb/lib/operations/list_databases.js.map   |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/operation.js            |    1 [31m-[m
+ .../mongodb/lib/operations/operation.js.map        |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/rename.js.map           |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/run_command.js.map      |    2 [32m+[m[31m-[m
+ .../mongodb/lib/operations/search_indexes/drop.js  |    3 [32m+[m[31m-[m
+ .../lib/operations/search_indexes/drop.js.map      |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/operations/update.js  |    8 [32m+[m[31m-[m
+ .../mongodb/lib/operations/update.js.map           |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/read_preference.js    |   24 [32m+[m[31m-[m
+ .../mongodb/lib/read_preference.js.map             |    2 [32m+[m[31m-[m
+ .../mongodb/lib/resource_management.js             |   58 [32m+[m
+ .../mongodb/lib/resource_management.js.map         |    1 [32m+[m
+ .../node_modules/mongodb/lib/runtime_adapters.js   |   31 [31m-[m
+ .../mongodb/lib/runtime_adapters.js.map            |    1 [31m-[m
+ Backend/node_modules/mongodb/lib/sdam/monitor.js   |   16 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/sdam/monitor.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sdam/server.js    |  100 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/sdam/server.js.map    |    2 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/server_description.js         |    2 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/server_description.js.map     |    2 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/server_selection.js           |  207 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/server_selection.js.map       |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/sdam/srv_polling.js   |   15 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/srv_polling.js.map            |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sdam/topology.js  |  120 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/sdam/topology.js.map  |    2 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/topology_description.js       |    2 [32m+[m[31m-[m
+ .../mongodb/lib/sdam/topology_description.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sessions.js       |  191 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sessions.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sort.js           |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/sort.js.map       |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/transactions.js   |   15 [32m+[m[31m-[m
+ .../node_modules/mongodb/lib/transactions.js.map   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/utils.js          |  238 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/lib/utils.js.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/mongodb.d.ts          |  818 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/package.json          |  142 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/beta.ts           |   22 [32m+[m
+ Backend/node_modules/mongodb/src/bson.ts           |   40 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/bulk/common.ts    |   62 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/bulk/ordered.ts   |   30 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/bulk/unordered.ts |   33 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/change_stream.ts  |  132 [32m+[m[31m-[m
+ .../src/client-side-encryption/auto_encrypter.ts   |   68 [32m+[m[31m-[m
+ .../client-side-encryption/client_encryption.ts    |  117 [32m+[m[31m-[m
+ .../src/client-side-encryption/crypto_callbacks.ts |   87 [32m+[m
+ .../mongodb/src/client-side-encryption/errors.ts   |    3 [31m-[m
+ .../src/client-side-encryption/kms_options.ts      |   94 [31m-[m
+ .../src/client-side-encryption/state_machine.ts    |  116 [32m+[m[31m-[m
+ .../mongodb/src/cmap/auth/auth_provider.ts         |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/cmap/auth/aws4.ts |  207 [31m-[m
+ .../src/cmap/auth/aws_temporary_credentials.ts     |   84 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/cmap/auth/gssapi.ts   |   15 [32m+[m[31m-[m
+ .../mongodb/src/cmap/auth/mongo_credentials.ts     |   80 [32m+[m[31m-[m
+ .../mongodb/src/cmap/auth/mongodb_aws.ts           |   68 [32m+[m[31m-[m
+ .../mongodb/src/cmap/auth/mongodb_oidc.ts          |    8 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/azure_machine_workflow.ts    |    2 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/callback_workflow.ts    |   34 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/gcp_machine_workflow.ts |    2 [32m+[m[31m-[m
+ .../cmap/auth/mongodb_oidc/k8s_machine_workflow.ts |    3 [32m+[m[31m-[m
+ .../auth/mongodb_oidc/token_machine_workflow.ts    |    3 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/cmap/auth/plain.ts    |    4 [32m+[m[31m-[m
+ .../mongodb/src/cmap/auth/providers.ts             |    1 [32m+[m
+ .../node_modules/mongodb/src/cmap/auth/scram.ts    |  148 [32m+[m[31m-[m
+ .../mongodb/src/cmap/command_monitoring_events.ts  |   19 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/cmap/commands.ts  |  138 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/cmap/connect.ts   |   45 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/cmap/connection.ts    |   59 [32m+[m[31m-[m
+ .../mongodb/src/cmap/connection_pool.ts            |   35 [32m+[m[31m-[m
+ .../mongodb/src/cmap/connection_pool_events.ts     |    8 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/cmap/errors.ts    |    2 [32m+[m[31m-[m
+ .../mongodb/src/cmap/handshake/client_metadata.ts  |   68 [32m+[m[31m-[m
+ .../mongodb/src/cmap/wire_protocol/compression.ts  |   52 [32m+[m[31m-[m
+ .../mongodb/src/cmap/wire_protocol/constants.ts    |   10 [32m+[m[31m-[m
+ .../mongodb/src/cmap/wire_protocol/on_data.ts      |   11 [32m+[m[31m-[m
+ .../src/cmap/wire_protocol/on_demand/document.ts   |   26 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/collection.ts     |  119 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/connection_string.ts  |  309 [32m+[m[31m-[m
+ .../mongodb/src/cursor/abstract_cursor.ts          |  100 [32m+[m[31m-[m
+ .../mongodb/src/cursor/change_stream_cursor.ts     |    4 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/cursor/find_cursor.ts |   69 [32m+[m[31m-[m
+ .../mongodb/src/cursor/run_command_cursor.ts       |    4 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/db.ts             |   11 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/deps.ts           |  107 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/error.ts          |   52 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/gridfs/download.ts    |   20 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/gridfs/index.ts   |   13 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/gridfs/upload.ts  |   87 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/index.ts          |   29 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/mongo_client.ts   |  233 [32m+[m[31m-[m
+ .../mongodb/src/mongo_client_auth_providers.ts     |    8 [32m+[m
+ Backend/node_modules/mongodb/src/mongo_logger.ts   |   17 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/mongo_types.ts    |    3 [32m+[m[31m-[m
+ .../mongodb/src/operations/aggregate.ts            |    6 [32m+[m
+ .../client_bulk_write/command_builder.ts           |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/command.ts |   17 [32m+[m
+ .../node_modules/mongodb/src/operations/count.ts   |    3 [32m+[m[31m-[m
+ .../mongodb/src/operations/create_collection.ts    |    9 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/delete.ts  |   32 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/drop.ts    |   23 [32m+[m[31m-[m
+ .../mongodb/src/operations/end_sessions.ts         |   44 [31m-[m
+ .../mongodb/src/operations/execute_operation.ts    |  235 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/find.ts    |   13 [32m+[m[31m-[m
+ .../mongodb/src/operations/find_and_modify.ts      |   18 [32m+[m[31m-[m
+ .../mongodb/src/operations/get_more.ts             |    8 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/indexes.ts |  252 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/insert.ts  |   15 [32m+[m[31m-[m
+ .../mongodb/src/operations/list_collections.ts     |   11 [32m+[m[31m-[m
+ .../mongodb/src/operations/list_databases.ts       |    6 [32m+[m[31m-[m
+ .../mongodb/src/operations/operation.ts            |   13 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/rename.ts  |    7 [32m+[m[31m-[m
+ .../mongodb/src/operations/run_command.ts          |    1 [31m-[m
+ .../mongodb/src/operations/search_indexes/drop.ts  |    6 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/operations/update.ts  |   11 [32m+[m[31m-[m
+ .../mongodb/src/operations/validate_collection.ts  |    2 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/read_preference.ts    |    9 [32m+[m
+ .../mongodb/src/resource_management.ts             |   74 [32m+[m
+ .../node_modules/mongodb/src/runtime_adapters.ts   |   65 [31m-[m
+ Backend/node_modules/mongodb/src/sdam/monitor.ts   |   20 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/sdam/server.ts    |   84 [32m+[m[31m-[m
+ .../mongodb/src/sdam/server_description.ts         |   10 [32m+[m[31m-[m
+ .../mongodb/src/sdam/server_selection.ts           |  284 [32m+[m[31m-[m
+ .../node_modules/mongodb/src/sdam/srv_polling.ts   |   17 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/sdam/topology.ts  |  129 [32m+[m[31m-[m
+ .../mongodb/src/sdam/topology_description.ts       |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/sessions.ts       |  246 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/sort.ts           |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/transactions.ts   |   19 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/src/utils.ts          |  301 [32m+[m[31m-[m
+ Backend/node_modules/mongodb/tsconfig.json         |   21 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/README.md            |   48 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/browser.js           |    8 [32m+[m
+ Backend/node_modules/mongoose/dist/browser.umd.js  |    2 [32m+[m
+ Backend/node_modules/mongoose/eslint.config.mjs    |  202 [31m-[m
+ Backend/node_modules/mongoose/lib/aggregate.js     |  282 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/browser.js       |  141 [32m+[m
+ .../node_modules/mongoose/lib/browserDocument.js   |  101 [32m+[m
+ Backend/node_modules/mongoose/lib/cast.js          |   77 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/bigint.js   |    6 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/boolean.js  |    6 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/double.js   |    8 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/int32.js    |    4 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/number.js   |   12 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/string.js   |    6 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/cast/uuid.js     |   55 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/collection.js    |   15 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/connection.js    |  286 [32m+[m[31m-[m
+ .../mongoose/lib/cursor/aggregationCursor.js       |  163 [32m+[m[31m-[m
+ .../mongoose/lib/cursor/changeStream.js            |   56 [32m+[m[31m-[m
+ .../mongoose/lib/cursor/queryCursor.js             |  140 [32m+[m[31m-[m
+ .../mongoose/lib/defaults/schemaDefaultsCache.js   |   62 [31m-[m
+ Backend/node_modules/mongoose/lib/document.js      | 2662 [32m+++[m[31m---[m
+ .../node_modules/mongoose/lib/documentProvider.js  |   30 [32m+[m
+ .../mongoose/lib/drivers/browser/binary.js         |   14 [32m+[m
+ .../mongoose/lib/drivers/browser/decimal128.js     |    7 [32m+[m
+ .../mongoose/lib/drivers/browser/index.js          |   13 [32m+[m
+ .../mongoose/lib/drivers/browser/objectid.js       |   29 [32m+[m
+ .../lib/drivers/node-mongodb-native/collection.js  |  215 [32m+[m[31m-[m
+ .../lib/drivers/node-mongodb-native/connection.js  |   82 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/error/cast.js    |   33 [32m+[m[31m-[m
+ .../mongoose/lib/error/createCollectionsError.js   |    4 [32m+[m[31m-[m
+ .../mongoose/lib/error/divergentArray.js           |    4 [32m+[m[31m-[m
+ .../mongoose/lib/error/eachAsyncMultiError.js      |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/error/index.js   |   10 [32m+[m[31m-[m
+ .../mongoose/lib/error/invalidSchemaOption.js      |    2 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/error/messages.js    |    1 [31m-[m
+ .../mongoose/lib/error/missingSchema.js            |    2 [32m+[m[31m-[m
+ .../mongoose/lib/error/objectParameter.js          |    9 [32m+[m[31m-[m
+ .../mongoose/lib/error/overwriteModel.js           |    2 [32m+[m[31m-[m
+ .../mongoose/lib/error/setOptionError.js           |    6 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/error/strict.js  |    6 [32m+[m[31m-[m
+ .../mongoose/lib/error/strictPopulate.js           |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/error/syncIndexes.js |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/error/validation.js  |   12 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/error/validator.js   |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/error/version.js |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/filters/operators.js |    8 [31m-[m
+ .../aggregate/prepareDiscriminatorPipeline.js      |    8 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/buildMiddlewareFilter.js  |   42 [31m-[m
+ Backend/node_modules/mongoose/lib/helpers/clone.js |   43 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/common.js    |   10 [32m+[m[31m-[m
+ .../lib/helpers/createJSONSchemaTypeDefinition.js  |   24 [32m+[m
+ .../mongoose/lib/helpers/cursor/eachAsync.js       |    8 [32m+[m[31m-[m
+ .../lib/helpers/cursor/waitForInitialization.js    |   17 [31m-[m
+ .../lib/helpers/discriminator/getConstructor.js    |    2 [32m+[m[31m-[m
+ .../discriminator/getDiscriminatorByValue.js       |    2 [32m+[m[31m-[m
+ .../getDiscriminatorValueFromFilter.js             |   30 [31m-[m
+ .../discriminator/getSchemaDiscriminatorByValue.js |    2 [32m+[m[31m-[m
+ .../discriminator/mergeDiscriminatorSchema.js      |   10 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/document/applyDefaults.js |   88 [32m+[m[31m-[m
+ .../lib/helpers/document/applyTimestamps.js        |   21 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/document/applyVirtuals.js |   19 [32m+[m[31m-[m
+ .../lib/helpers/document/cleanModifiedSubpaths.js  |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/document/compile.js       |   32 [32m+[m[31m-[m
+ .../document/getDeepestSubdocumentForPath.js       |    6 [32m+[m[31m-[m
+ .../document/getEmbeddedDiscriminatorPath.js       |    4 [32m+[m[31m-[m
+ .../lib/helpers/document/handleSpreadDoc.js        |    3 [32m+[m[31m-[m
+ .../lib/helpers/document/isInPathsToSave.js        |   24 [31m-[m
+ .../lib/helpers/document/toObjectRecursive.js      |   49 [31m-[m
+ Backend/node_modules/mongoose/lib/helpers/get.js   |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/getInheritedProperty.js   |   28 [31m-[m
+ .../mongoose/lib/helpers/getOwnProperty.js         |   19 [31m-[m
+ .../indexes/decorateDiscriminatorIndexOptions.js   |    2 [32m+[m[31m-[m
+ .../lib/helpers/indexes/getRelatedIndexes.js       |    6 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/indexes/isIndexEqual.js   |    7 [32m+[m[31m-[m
+ .../lib/helpers/indexes/isIndexSpecEqual.js        |    6 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/isBsonType.js             |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/isMongooseDocument.js     |   24 [31m-[m
+ .../mongoose/lib/helpers/isMongooseObject.js       |   10 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/isObject.js  |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/isPOJO.js    |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/isSimpleValidator.js      |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/minimize.js  |    4 [32m+[m[31m-[m
+ .../lib/helpers/model/applyDefaultsToPOJO.js       |    4 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/model/applyHooks.js       |  127 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/model/applyMethods.js     |    4 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/model/applyStaticHooks.js |   57 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/model/castBulkWrite.js    |   56 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/model/discriminator.js    |   15 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/parallelLimit.js          |   95 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/pathTrie.js  |  167 [31m-[m
+ .../node_modules/mongoose/lib/helpers/pluralize.js |    8 [32m+[m[31m-[m
+ .../helpers/populate/assignRawDocsToIdStructure.js |   15 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/populate/assignVals.js    |   32 [32m+[m[31m-[m
+ .../helpers/populate/createPopulateQueryFilter.js  |   16 [32m+[m[31m-[m
+ .../helpers/populate/getModelsMapForPopulate.js    |  291 [32m+[m[31m-[m
+ .../lib/helpers/populate/getSchemaTypes.js         |   31 [32m+[m[31m-[m
+ .../helpers/populate/markArraySubdocsPopulated.js  |    2 [32m+[m[31m-[m
+ .../lib/helpers/populate/modelNamesFromRefPath.js  |   12 [32m+[m[31m-[m
+ .../populate/removeDeselectedForeignField.js       |    3 [32m+[m[31m-[m
+ .../helpers/populate/setInheritedReadOptions.js    |   21 [31m-[m
+ .../helpers/populate/setPopulatedVirtualValue.js   |   10 [32m+[m[31m-[m
+ .../lib/helpers/populate/splitPopulateQuery.js     |   81 [31m-[m
+ .../mongoose/lib/helpers/printJestWarning.js       |    2 [32m+[m[31m-[m
+ .../lib/helpers/processConnectionOptions.js        |    2 [32m+[m[31m-[m
+ .../lib/helpers/projection/hasIncludedChildren.js  |    2 [32m+[m[31m-[m
+ .../lib/helpers/projection/isPathExcluded.js       |    6 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/projection/isSubpath.js   |    2 [32m+[m[31m-[m
+ .../lib/helpers/projection/parseProjection.js      |   13 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/promiseOrCallback.js      |   54 [32m+[m
+ .../mongoose/lib/helpers/query/cast$expr.js        |   44 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/query/castFilterPath.js   |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/query/castUpdate.js       |  159 [32m+[m[31m-[m
+ .../lib/helpers/query/cloneMongooseOptions.js      |   44 [31m-[m
+ .../helpers/query/getEmbeddedDiscriminatorPath.js  |   23 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/query/handleImmutable.js  |   16 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/query/sanitizeFilter.js   |    3 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/schema/applyPlugins.js    |    4 [32m+[m[31m-[m
+ .../lib/helpers/schema/applyReadConcern.js         |    2 [32m+[m[31m-[m
+ .../lib/helpers/schema/applyWriteConcern.js        |    6 [32m+[m[31m-[m
+ .../lib/helpers/schema/cleanPositionalOperators.js |    8 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/schema/getIndexes.js      |   16 [32m+[m[31m-[m
+ .../lib/helpers/schema/getKeysInSchemaOrder.js     |   29 [32m+[m[31m-[m
+ .../helpers/schema/getSubdocumentStrictValue.js    |    4 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/schema/handleIdOption.js  |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/schema/idGetter.js        |    5 [32m+[m[31m-[m
+ .../helpers/schematype/getConditionalHandler.js    |   23 [31m-[m
+ .../lib/helpers/schematype/handleImmutable.js      |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/setDefaultsOnInsert.js    |   25 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/helpers/symbols.js   |    1 [31m-[m
+ .../helpers/timestamps/setDocumentTimestamps.js    |    4 [32m+[m[31m-[m
+ .../lib/helpers/timestamps/setupTimestamps.js      |   99 [32m+[m[31m-[m
+ .../helpers/update/applyTimestampsToChildren.js    |    2 [32m+[m[31m-[m
+ .../lib/helpers/update/applyTimestampsToUpdate.js  |   33 [32m+[m[31m-[m
+ .../lib/helpers/update/castArrayFilters.js         |   81 [32m+[m[31m-[m
+ .../helpers/update/decorateUpdateWithVersionKey.js |    2 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/update/modifiedPaths.js   |    4 [32m+[m[31m-[m
+ .../lib/helpers/update/removeUnusedArrayFilters.js |   13 [32m+[m[31m-[m
+ .../mongoose/lib/helpers/updateValidators.js       |  213 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/index.js         |    7 [31m-[m
+ Backend/node_modules/mongoose/lib/internal.js      |    6 [31m-[m
+ Backend/node_modules/mongoose/lib/model.js         | 2221 [32m+++[m[31m--[m
+ Backend/node_modules/mongoose/lib/mongoose.js      |  256 [32m+[m[31m-[m
+ .../mongoose/lib/options/schemaArrayOptions.js     |   19 [32m+[m[31m-[m
+ .../mongoose/lib/options/schemaBufferOptions.js    |    2 [32m+[m[31m-[m
+ .../lib/options/schemaDocumentArrayOptions.js      |   23 [31m-[m
+ .../mongoose/lib/options/schemaNumberOptions.js    |    6 [32m+[m[31m-[m
+ .../mongoose/lib/options/schemaObjectIdOptions.js  |    4 [32m+[m[31m-[m
+ .../mongoose/lib/options/schemaStringOptions.js    |   12 [32m+[m[31m-[m
+ .../lib/options/schemaSubdocumentOptions.js        |   23 [31m-[m
+ .../mongoose/lib/options/schemaTypeOptions.js      |   40 [32m+[m[31m-[m
+ .../mongoose/lib/options/virtualOptions.js         |   24 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/plugins/index.js |    1 [32m+[m
+ .../mongoose/lib/plugins/saveSubdocs.js            |  171 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/plugins/sharding.js  |   58 [32m+[m[31m-[m
+ .../mongoose/lib/plugins/trackTransaction.js       |   67 [32m+[m[31m-[m
+ .../mongoose/lib/plugins/validateBeforeSave.js     |   51 [32m+[m
+ Backend/node_modules/mongoose/lib/query.js         | 1641 [32m++[m[31m--[m
+ Backend/node_modules/mongoose/lib/queryHelpers.js  |   80 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema.js        |  743 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/array.js  |  238 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/bigint.js |   41 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/schema/boolean.js    |   45 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/buffer.js |   63 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/date.js   |   60 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/schema/decimal128.js |   34 [32m+[m[31m-[m
+ .../mongoose/lib/schema/documentArray.js           |  293 [32m+[m[31m-[m
+ .../mongoose/lib/schema/documentArrayElement.js    |  120 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/double.js |   34 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/index.js  |    1 [31m-[m
+ Backend/node_modules/mongoose/lib/schema/int32.js  |   39 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/map.js    |   64 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/mixed.js  |   28 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/number.js |   83 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/schema/objectId.js   |   44 [32m+[m[31m-[m
+ .../mongoose/lib/schema/operators/exists.js        |    2 [32m+[m[31m-[m
+ .../mongoose/lib/schema/operators/geospatial.js    |    2 [32m+[m[31m-[m
+ .../mongoose/lib/schema/operators/text.js          |    8 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/string.js |   59 [32m+[m[31m-[m
+ .../mongoose/lib/schema/subdocument.js             |  124 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/schema/symbols.js    |    2 [31m-[m
+ Backend/node_modules/mongoose/lib/schema/union.js  |   58 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schema/uuid.js   |   78 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/schemaType.js    |  503 [32m+[m[31m-[m
+ .../lib/standardSchema/convertErrorToIssues.js     |   20 [31m-[m
+ Backend/node_modules/mongoose/lib/stateMachine.js  |   58 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/tracing.js       |   38 [31m-[m
+ .../node_modules/mongoose/lib/types/array/index.js |   10 [32m+[m[31m-[m
+ .../mongoose/lib/types/array/methods/index.js      |  170 [32m+[m[31m-[m
+ .../mongoose/lib/types/arraySubdocument.js         |   40 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/types/buffer.js  |   30 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/types/decimal128.js  |    2 [32m+[m[31m-[m
+ .../mongoose/lib/types/documentArray/index.js      |    8 [32m+[m[31m-[m
+ .../lib/types/documentArray/methods/index.js       |   28 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/types/double.js  |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/types/map.js     |  114 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/types/objectid.js    |    2 [32m+[m[31m-[m
+ .../node_modules/mongoose/lib/types/subdocument.js |  124 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/types/uuid.js    |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/utils.js         |  192 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/validOptions.js  |    8 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/lib/virtualType.js   |   36 [32m+[m[31m-[m
+ .../mongoose/node_modules/mongodb/LICENSE.md       |  201 [32m+[m
+ .../mongoose/node_modules/mongodb/README.md        |  356 [32m+[m
+ .../mongoose/node_modules/mongodb/etc/prepare.js   |   12 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/admin.js     |  136 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/admin.js.map |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/beta.d.ts    | 9224 [32m++++++++++++++++++++[m
+ .../mongoose/node_modules/mongodb/lib/beta.js      |   21 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/beta.js.map  |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/bson.js      |   84 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/bson.js.map  |    1 [32m+[m
+ .../node_modules/mongodb/lib/bulk/common.js        |  837 [32m++[m
+ .../node_modules/mongodb/lib/bulk/common.js.map    |    1 [32m+[m
+ .../node_modules/mongodb/lib/bulk/ordered.js       |   67 [32m+[m
+ .../node_modules/mongodb/lib/bulk/ordered.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/bulk/unordered.js     |   92 [32m+[m
+ .../node_modules/mongodb/lib/bulk/unordered.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/change_stream.js      |  465 [32m+[m
+ .../node_modules/mongodb/lib/change_stream.js.map  |    1 [32m+[m
+ .../lib/client-side-encryption/auto_encrypter.js   |  274 [32m+[m
+ .../client-side-encryption/auto_encrypter.js.map   |    1 [32m+[m
+ .../client-side-encryption/client_encryption.js    |  610 [32m++[m
+ .../client_encryption.js.map                       |    1 [32m+[m
+ .../lib/client-side-encryption/crypto_callbacks.js |   81 [32m+[m
+ .../client-side-encryption/crypto_callbacks.js.map |    1 [32m+[m
+ .../mongodb/lib/client-side-encryption/errors.js   |  136 [32m+[m
+ .../lib/client-side-encryption/errors.js.map       |    1 [32m+[m
+ .../client-side-encryption/mongocryptd_manager.js  |   85 [32m+[m
+ .../mongocryptd_manager.js.map                     |    1 [32m+[m
+ .../lib/client-side-encryption/providers/aws.js    |   23 [32m+[m
+ .../client-side-encryption/providers/aws.js.map    |    1 [32m+[m
+ .../lib/client-side-encryption/providers/azure.js  |  132 [32m+[m
+ .../client-side-encryption/providers/azure.js.map  |    1 [32m+[m
+ .../lib/client-side-encryption/providers/gcp.js    |   16 [32m+[m
+ .../client-side-encryption/providers/gcp.js.map    |    1 [32m+[m
+ .../lib/client-side-encryption/providers/index.js  |   43 [32m+[m
+ .../client-side-encryption/providers/index.js.map  |    1 [32m+[m
+ .../lib/client-side-encryption/state_machine.js    |  426 [32m+[m
+ .../client-side-encryption/state_machine.js.map    |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/auth_provider.js         |   51 [32m+[m
+ .../mongodb/lib/cmap/auth/auth_provider.js.map     |    1 [32m+[m
+ .../lib/cmap/auth/aws_temporary_credentials.js     |  150 [32m+[m
+ .../lib/cmap/auth/aws_temporary_credentials.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/auth/gssapi.js   |  154 [32m+[m
+ .../mongodb/lib/cmap/auth/gssapi.js.map            |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/mongo_credentials.js     |  183 [32m+[m
+ .../mongodb/lib/cmap/auth/mongo_credentials.js.map |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/mongodb_aws.js           |  138 [32m+[m
+ .../mongodb/lib/cmap/auth/mongodb_aws.js.map       |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/mongodb_oidc.js          |   73 [32m+[m
+ .../mongodb/lib/cmap/auth/mongodb_oidc.js.map      |    1 [32m+[m
+ .../mongodb_oidc/automated_callback_workflow.js    |   84 [32m+[m
+ .../automated_callback_workflow.js.map             |    1 [32m+[m
+ .../auth/mongodb_oidc/azure_machine_workflow.js    |   62 [32m+[m
+ .../mongodb_oidc/azure_machine_workflow.js.map     |    1 [32m+[m
+ .../cmap/auth/mongodb_oidc/callback_workflow.js    |  141 [32m+[m
+ .../auth/mongodb_oidc/callback_workflow.js.map     |    1 [32m+[m
+ .../lib/cmap/auth/mongodb_oidc/command_builders.js |   44 [32m+[m
+ .../cmap/auth/mongodb_oidc/command_builders.js.map |    1 [32m+[m
+ .../cmap/auth/mongodb_oidc/gcp_machine_workflow.js |   39 [32m+[m
+ .../auth/mongodb_oidc/gcp_machine_workflow.js.map  |    1 [32m+[m
+ .../auth/mongodb_oidc/human_callback_workflow.js   |  122 [32m+[m
+ .../mongodb_oidc/human_callback_workflow.js.map    |    1 [32m+[m
+ .../cmap/auth/mongodb_oidc/k8s_machine_workflow.js |   31 [32m+[m
+ .../auth/mongodb_oidc/k8s_machine_workflow.js.map  |    1 [32m+[m
+ .../lib/cmap/auth/mongodb_oidc/token_cache.js      |   52 [32m+[m
+ .../lib/cmap/auth/mongodb_oidc/token_cache.js.map  |    1 [32m+[m
+ .../auth/mongodb_oidc/token_machine_workflow.js    |   22 [32m+[m
+ .../mongodb_oidc/token_machine_workflow.js.map     |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/auth/plain.js    |   26 [32m+[m
+ .../mongodb/lib/cmap/auth/plain.js.map             |    1 [32m+[m
+ .../mongodb/lib/cmap/auth/providers.js             |   23 [32m+[m
+ .../mongodb/lib/cmap/auth/providers.js.map         |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/auth/scram.js    |  254 [32m+[m
+ .../mongodb/lib/cmap/auth/scram.js.map             |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/auth/x509.js     |   36 [32m+[m
+ .../node_modules/mongodb/lib/cmap/auth/x509.js.map |    1 [32m+[m
+ .../mongodb/lib/cmap/command_monitoring_events.js  |  223 [32m+[m
+ .../lib/cmap/command_monitoring_events.js.map      |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/commands.js      |  535 [32m++[m
+ .../node_modules/mongodb/lib/cmap/commands.js.map  |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/connect.js       |  366 [32m+[m
+ .../node_modules/mongodb/lib/cmap/connect.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/connection.js    |  570 [32m++[m
+ .../mongodb/lib/cmap/connection.js.map             |    1 [32m+[m
+ .../mongodb/lib/cmap/connection_pool.js            |  558 [32m++[m
+ .../mongodb/lib/cmap/connection_pool.js.map        |    1 [32m+[m
+ .../mongodb/lib/cmap/connection_pool_events.js     |  190 [32m+[m
+ .../mongodb/lib/cmap/connection_pool_events.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/errors.js        |  108 [32m+[m
+ .../node_modules/mongodb/lib/cmap/errors.js.map    |    1 [32m+[m
+ .../mongodb/lib/cmap/handshake/client_metadata.js  |  239 [32m+[m
+ .../lib/cmap/handshake/client_metadata.js.map      |    1 [32m+[m
+ .../node_modules/mongodb/lib/cmap/metrics.js       |   62 [32m+[m
+ .../node_modules/mongodb/lib/cmap/metrics.js.map   |    1 [32m+[m
+ .../mongodb/lib/cmap/stream_description.js         |   70 [32m+[m
+ .../mongodb/lib/cmap/stream_description.js.map     |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/compression.js  |  163 [32m+[m
+ .../lib/cmap/wire_protocol/compression.js.map      |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/constants.js    |   19 [32m+[m
+ .../lib/cmap/wire_protocol/constants.js.map        |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/on_data.js      |  112 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/on_data.js.map  |    1 [32m+[m
+ .../lib/cmap/wire_protocol/on_demand/document.js   |  222 [32m+[m
+ .../cmap/wire_protocol/on_demand/document.js.map   |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/responses.js    |  315 [32m+[m
+ .../lib/cmap/wire_protocol/responses.js.map        |    1 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/shared.js       |   35 [32m+[m
+ .../mongodb/lib/cmap/wire_protocol/shared.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/collection.js         |  751 [32m++[m
+ .../node_modules/mongodb/lib/collection.js.map     |    1 [32m+[m
+ .../node_modules/mongodb/lib/connection_string.js  | 1091 [32m+++[m
+ .../mongodb/lib/connection_string.js.map           |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/constants.js |  170 [32m+[m
+ .../node_modules/mongodb/lib/constants.js.map      |    1 [32m+[m
+ .../mongodb/lib/cursor/abstract_cursor.js          |  941 [32m++[m
+ .../mongodb/lib/cursor/abstract_cursor.js.map      |    1 [32m+[m
+ .../mongodb/lib/cursor/aggregation_cursor.js       |  164 [32m+[m
+ .../mongodb/lib/cursor/aggregation_cursor.js.map   |    1 [32m+[m
+ .../mongodb/lib/cursor/change_stream_cursor.js     |  104 [32m+[m
+ .../mongodb/lib/cursor/change_stream_cursor.js.map |    1 [32m+[m
+ .../mongodb/lib/cursor/client_bulk_write_cursor.js |   52 [32m+[m
+ .../lib/cursor/client_bulk_write_cursor.js.map     |    1 [32m+[m
+ .../mongodb/lib/cursor/explainable_cursor.js       |   36 [32m+[m
+ .../mongodb/lib/cursor/explainable_cursor.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/cursor/find_cursor.js |  388 [32m+[m
+ .../mongodb/lib/cursor/find_cursor.js.map          |    1 [32m+[m
+ .../mongodb/lib/cursor/list_collections_cursor.js  |   34 [32m+[m
+ .../lib/cursor/list_collections_cursor.js.map      |    1 [32m+[m
+ .../mongodb/lib/cursor/list_indexes_cursor.js      |   32 [32m+[m
+ .../mongodb/lib/cursor/list_indexes_cursor.js.map  |    1 [32m+[m
+ .../lib/cursor/list_search_indexes_cursor.js       |   14 [32m+[m
+ .../lib/cursor/list_search_indexes_cursor.js.map   |    1 [32m+[m
+ .../mongodb/lib/cursor/run_command_cursor.js       |   94 [32m+[m
+ .../mongodb/lib/cursor/run_command_cursor.js.map   |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/db.js        |  420 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/db.js.map    |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/deps.js      |  125 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/deps.js.map  |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/encrypter.js |  106 [32m+[m
+ .../node_modules/mongodb/lib/encrypter.js.map      |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/error.js     | 1383 [32m+++[m
+ .../mongoose/node_modules/mongodb/lib/error.js.map |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/explain.js   |   59 [32m+[m
+ .../node_modules/mongodb/lib/explain.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/gridfs/download.js    |  305 [32m+[m
+ .../mongodb/lib/gridfs/download.js.map             |    1 [32m+[m
+ .../node_modules/mongodb/lib/gridfs/index.js       |  164 [32m+[m
+ .../node_modules/mongodb/lib/gridfs/index.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/gridfs/upload.js      |  364 [32m+[m
+ .../node_modules/mongodb/lib/gridfs/upload.js.map  |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/index.js     |  195 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/index.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/mongo_client.js       |  566 [32m++[m
+ .../node_modules/mongodb/lib/mongo_client.js.map   |    1 [32m+[m
+ .../mongodb/lib/mongo_client_auth_providers.js     |   86 [32m+[m
+ .../mongodb/lib/mongo_client_auth_providers.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/mongo_logger.js       |  649 [32m++[m
+ .../node_modules/mongodb/lib/mongo_logger.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/mongo_types.js        |   57 [32m+[m
+ .../node_modules/mongodb/lib/mongo_types.js.map    |    1 [32m+[m
+ .../mongodb/lib/operations/aggregate.js            |   93 [32m+[m
+ .../mongodb/lib/operations/aggregate.js.map        |    1 [32m+[m
+ .../client_bulk_write/client_bulk_write.js         |   51 [32m+[m
+ .../client_bulk_write/client_bulk_write.js.map     |    1 [32m+[m
+ .../client_bulk_write/command_builder.js           |  340 [32m+[m
+ .../client_bulk_write/command_builder.js.map       |    1 [32m+[m
+ .../lib/operations/client_bulk_write/common.js}    |    2 [32m+[m[31m-[m
+ .../lib/operations/client_bulk_write/common.js.map |    1 [32m+[m
+ .../lib/operations/client_bulk_write/executor.js   |  120 [32m+[m
+ .../operations/client_bulk_write/executor.js.map   |    1 [32m+[m
+ .../operations/client_bulk_write/results_merger.js |  204 [32m+[m
+ .../client_bulk_write/results_merger.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/command.js |   83 [32m+[m
+ .../mongodb/lib/operations/command.js.map          |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/count.js   |   45 [32m+[m
+ .../mongodb/lib/operations/count.js.map            |    1 [32m+[m
+ .../mongodb/lib/operations/create_collection.js    |  110 [32m+[m
+ .../lib/operations/create_collection.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/delete.js  |  125 [32m+[m
+ .../mongodb/lib/operations/delete.js.map           |    1 [32m+[m
+ .../mongodb/lib/operations/distinct.js             |   61 [32m+[m
+ .../mongodb/lib/operations/distinct.js.map         |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/drop.js    |   94 [32m+[m
+ .../mongodb/lib/operations/drop.js.map             |    1 [32m+[m
+ .../lib/operations/estimated_document_count.js     |   41 [32m+[m
+ .../lib/operations/estimated_document_count.js.map |    1 [32m+[m
+ .../mongodb/lib/operations/execute_operation.js    |  236 [32m+[m
+ .../lib/operations/execute_operation.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/find.js    |  148 [32m+[m
+ .../mongodb/lib/operations/find.js.map             |    1 [32m+[m
+ .../mongodb/lib/operations/find_and_modify.js      |  158 [32m+[m
+ .../mongodb/lib/operations/find_and_modify.js.map  |    1 [32m+[m
+ .../mongodb/lib/operations/get_more.js             |   62 [32m+[m
+ .../mongodb/lib/operations/get_more.js.map         |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/indexes.js |  186 [32m+[m
+ .../mongodb/lib/operations/indexes.js.map          |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/insert.js  |   70 [32m+[m
+ .../mongodb/lib/operations/insert.js.map           |    1 [32m+[m
+ .../mongodb/lib/operations/kill_cursors.js         |   43 [32m+[m
+ .../mongodb/lib/operations/kill_cursors.js.map     |    1 [32m+[m
+ .../mongodb/lib/operations/list_collections.js     |   53 [32m+[m
+ .../mongodb/lib/operations/list_collections.js.map |    1 [32m+[m
+ .../mongodb/lib/operations/list_databases.js       |   40 [32m+[m
+ .../mongodb/lib/operations/list_databases.js.map   |    1 [32m+[m
+ .../mongodb/lib/operations/operation.js            |  102 [32m+[m
+ .../mongodb/lib/operations/operation.js.map        |    1 [32m+[m
+ .../mongodb/lib/operations/profiling_level.js      |   43 [32m+[m
+ .../mongodb/lib/operations/profiling_level.js.map  |    1 [32m+[m
+ .../mongodb/lib/operations/remove_user.js          |   27 [32m+[m
+ .../mongodb/lib/operations/remove_user.js.map      |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/rename.js  |   38 [32m+[m
+ .../mongodb/lib/operations/rename.js.map           |    1 [32m+[m
+ .../mongodb/lib/operations/run_command.js          |   47 [32m+[m
+ .../mongodb/lib/operations/run_command.js.map      |    1 [32m+[m
+ .../lib/operations/search_indexes/create.js        |   33 [32m+[m
+ .../lib/operations/search_indexes/create.js.map    |    1 [32m+[m
+ .../mongodb/lib/operations/search_indexes/drop.js  |   43 [32m+[m
+ .../lib/operations/search_indexes/drop.js.map      |    1 [32m+[m
+ .../lib/operations/search_indexes/update.js        |   35 [32m+[m
+ .../lib/operations/search_indexes/update.js.map    |    1 [32m+[m
+ .../mongodb/lib/operations/set_profiling_level.js  |   53 [32m+[m
+ .../lib/operations/set_profiling_level.js.map      |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/stats.js   |   27 [32m+[m
+ .../mongodb/lib/operations/stats.js.map            |    1 [32m+[m
+ .../node_modules/mongodb/lib/operations/update.js  |  188 [32m+[m
+ .../mongodb/lib/operations/update.js.map           |    1 [32m+[m
+ .../mongodb/lib/operations/validate_collection.js  |   37 [32m+[m
+ .../lib/operations/validate_collection.js.map      |    1 [32m+[m
+ .../node_modules/mongodb/lib/read_concern.js       |   73 [32m+[m
+ .../node_modules/mongodb/lib/read_concern.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/read_preference.js    |  195 [32m+[m
+ .../mongodb/lib/read_preference.js.map             |    1 [32m+[m
+ .../mongodb/lib/resource_management.js             |   58 [32m+[m
+ .../mongodb/lib/resource_management.js.map         |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/common.js        |   49 [32m+[m
+ .../node_modules/mongodb/lib/sdam/common.js.map    |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/events.js        |  146 [32m+[m
+ .../node_modules/mongodb/lib/sdam/events.js.map    |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/monitor.js       |  544 [32m++[m
+ .../node_modules/mongodb/lib/sdam/monitor.js.map   |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/server.js        |  392 [32m+[m
+ .../node_modules/mongodb/lib/sdam/server.js.map    |    1 [32m+[m
+ .../mongodb/lib/sdam/server_description.js         |  204 [32m+[m
+ .../mongodb/lib/sdam/server_description.js.map     |    1 [32m+[m
+ .../mongodb/lib/sdam/server_selection.js           |  231 [32m+[m
+ .../mongodb/lib/sdam/server_selection.js.map       |    1 [32m+[m
+ .../mongodb/lib/sdam/server_selection_events.js    |   85 [32m+[m
+ .../lib/sdam/server_selection_events.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/srv_polling.js   |  108 [32m+[m
+ .../mongodb/lib/sdam/srv_polling.js.map            |    1 [32m+[m
+ .../node_modules/mongodb/lib/sdam/topology.js      |  694 [32m++[m
+ .../node_modules/mongodb/lib/sdam/topology.js.map  |    1 [32m+[m
+ .../mongodb/lib/sdam/topology_description.js       |  383 [32m+[m
+ .../mongodb/lib/sdam/topology_description.js.map   |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/sessions.js  |  827 [32m++[m
+ .../node_modules/mongodb/lib/sessions.js.map       |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/sort.js      |  103 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/sort.js.map  |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/timeout.js   |  296 [32m+[m
+ .../node_modules/mongodb/lib/timeout.js.map        |    1 [32m+[m
+ .../node_modules/mongodb/lib/transactions.js       |  146 [32m+[m
+ .../node_modules/mongodb/lib/transactions.js.map   |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/lib/utils.js     | 1203 [32m+++[m
+ .../mongoose/node_modules/mongodb/lib/utils.js.map |    1 [32m+[m
+ .../node_modules/mongodb/lib/write_concern.js      |  100 [32m+[m
+ .../node_modules/mongodb/lib/write_concern.js.map  |    1 [32m+[m
+ .../mongoose/node_modules/mongodb/mongodb.d.ts     | 9177 [32m+++++++++++++++++++[m
+ .../mongoose/node_modules/mongodb/package.json     |  178 [32m+[m
+ .../mongoose/node_modules/mongodb/src/admin.ts     |  173 [32m+[m
+ .../mongoose/node_modules/mongodb/src/beta.ts      |   22 [32m+[m
+ .../mongoose/node_modules/mongodb/src/bson.ts      |  148 [32m+[m
+ .../node_modules/mongodb/src/bulk/common.ts        | 1253 [32m+++[m
+ .../node_modules/mongodb/src/bulk/ordered.ts       |   83 [32m+[m
+ .../node_modules/mongodb/src/bulk/unordered.ts     |  115 [32m+[m
+ .../node_modules/mongodb/src/change_stream.ts      | 1110 [32m+++[m
+ .../src/client-side-encryption/auto_encrypter.ts   |  475 [32m+[m
+ .../client-side-encryption/client_encryption.ts    | 1151 [32m+++[m
+ .../src/client-side-encryption/crypto_callbacks.ts |   87 [32m+[m
+ .../mongodb/src/client-side-encryption/errors.ts   |  141 [32m+[m
+ .../client-side-encryption/mongocryptd_manager.ts  |  100 [32m+[m
+ .../src/client-side-encryption/providers/aws.ts    |   33 [32m+[m
+ .../src/client-side-encryption/providers/azure.ts  |  181 [32m+[m
+ .../src/client-side-encryption/providers/gcp.ts    |   16 [32m+[m
+ .../src/client-side-encryption/providers/index.ts  |  207 [32m+[m
+ .../src/client-side-encryption/state_machine.ts    |  650 [32m++[m
+ .../mongodb/src/cmap/auth/auth_provider.ts         |   77 [32m+[m
+ .../src/cmap/auth/aws_temporary_credentials.ts     |  185 [32m+[m
+ .../node_modules/mongodb/src/cmap/auth/gssapi.ts   |  202 [32m+[m
+ .../mongodb/src/cmap/auth/mongo_credentials.ts     |  310 [32m+[m
+ .../mongodb/src/cmap/auth/mongodb_aws.ts           |  195 [32m+[m
+ .../mongodb/src/cmap/auth/mongodb_oidc.ts          |  185 [32m+[m
+ .../mongodb_oidc/automated_callback_workflow.ts    |   88 [32m+[m
+ .../auth/mongodb_oidc/azure_machine_workflow.ts    |   73 [32m+[m
+ .../cmap/auth/mongodb_oidc/callback_workflow.ts    |  188 [32m+[m
+ .../src/cmap/auth/mongodb_oidc/command_builders.ts |   53 [32m+[m
+ .../cmap/auth/mongodb_oidc/gcp_machine_workflow.ts |   46 [32m+[m
+ .../auth/mongodb_oidc/human_callback_workflow.ts   |  141 [32m+[m
+ .../cmap/auth/mongodb_oidc/k8s_machine_workflow.ts |   30 [32m+[m
+ .../src/cmap/auth/mongodb_oidc/token_cache.ts      |   62 [32m+[m
+ .../auth/mongodb_oidc/token_machine_workflow.ts    |   21 [32m+[m
+ .../node_modules/mongodb/src/cmap/auth/plain.ts    |   25 [32m+[m
+ .../mongodb/src/cmap/auth/providers.ts             |   23 [32m+[m
+ .../node_modules/mongodb/src/cmap/auth/scram.ts    |  344 [32m+[m
+ .../node_modules/mongodb/src/cmap/auth/x509.ts     |   43 [32m+[m
+ .../mongodb/src/cmap/command_monitoring_events.ts  |  316 [32m+[m
+ .../node_modules/mongodb/src/cmap/commands.ts      |  788 [32m++[m
+ .../node_modules/mongodb/src/cmap/connect.ts       |  499 [32m++[m
+ .../node_modules/mongodb/src/cmap/connection.ts    |  933 [32m++[m
+ .../mongodb/src/cmap/connection_pool.ts            |  840 [32m++[m
+ .../mongodb/src/cmap/connection_pool_events.ts     |  300 [32m+[m
+ .../node_modules/mongodb/src/cmap/errors.ts        |  119 [32m+[m
+ .../mongodb/src/cmap/handshake/client_metadata.ts  |  360 [32m+[m
+ .../node_modules/mongodb/src/cmap/metrics.ts       |   58 [32m+[m
+ .../mongodb/src/cmap/stream_description.ts         |   96 [32m+[m
+ .../mongodb/src/cmap/wire_protocol/compression.ts  |  197 [32m+[m
+ .../mongodb/src/cmap/wire_protocol/constants.ts    |   15 [32m+[m
+ .../mongodb/src/cmap/wire_protocol/on_data.ts      |  140 [32m+[m
+ .../src/cmap/wire_protocol/on_demand/document.ts   |  358 [32m+[m
+ .../mongodb/src/cmap/wire_protocol/responses.ts    |  393 [32m+[m
+ .../mongodb/src/cmap/wire_protocol/shared.ts       |   48 [32m+[m
+ .../node_modules/mongodb/src/collection.ts         | 1314 [32m+++[m
+ .../node_modules/mongodb/src/connection_string.ts  | 1303 [32m+++[m
+ .../mongoose/node_modules/mongodb/src/constants.ts |  176 [32m+[m
+ .../mongodb/src/cursor/abstract_cursor.ts          | 1284 [32m+++[m
+ .../mongodb/src/cursor/aggregation_cursor.ts       |  245 [32m+[m
+ .../mongodb/src/cursor/change_stream_cursor.ts     |  171 [32m+[m
+ .../mongodb/src/cursor/client_bulk_write_cursor.ts |   83 [32m+[m
+ .../mongodb/src/cursor/explainable_cursor.ts       |   51 [32m+[m
+ .../node_modules/mongodb/src/cursor/find_cursor.ts |  484 [32m+[m
+ .../mongodb/src/cursor/list_collections_cursor.ts  |   50 [32m+[m
+ .../mongodb/src/cursor/list_indexes_cursor.ts      |   37 [32m+[m
+ .../src/cursor/list_search_indexes_cursor.ts       |   20 [32m+[m
+ .../mongodb/src/cursor/run_command_cursor.ts       |  178 [32m+[m
+ .../mongoose/node_modules/mongodb/src/db.ts        |  622 [32m++[m
+ .../mongoose/node_modules/mongodb/src/deps.ts      |  287 [32m+[m
+ .../mongoose/node_modules/mongodb/src/encrypter.ts |  127 [32m+[m
+ .../mongoose/node_modules/mongodb/src/error.ts     | 1571 [32m++++[m
+ .../mongoose/node_modules/mongodb/src/explain.ts   |  124 [32m+[m
+ .../node_modules/mongodb/src/gridfs/download.ts    |  487 [32m++[m
+ .../node_modules/mongodb/src/gridfs/index.ts       |  264 [32m+[m
+ .../node_modules/mongodb/src/gridfs/upload.ts      |  559 [32m++[m
+ .../mongoose/node_modules/mongodb/src/index.ts     |  639 [32m++[m
+ .../node_modules/mongodb/src/mongo_client.ts       | 1187 [32m+++[m
+ .../mongodb/src/mongo_client_auth_providers.ts     |   95 [32m+[m
+ .../node_modules/mongodb/src/mongo_logger.ts       | 1076 [32m+++[m
+ .../node_modules/mongodb/src/mongo_types.ts        |  679 [32m++[m
+ .../mongodb/src/operations/aggregate.ts            |  159 [32m+[m
+ .../client_bulk_write/client_bulk_write.ts         |   72 [32m+[m
+ .../client_bulk_write/command_builder.ts           |  487 [32m++[m
+ .../src/operations/client_bulk_write/common.ts     |  276 [32m+[m
+ .../src/operations/client_bulk_write/executor.ts   |  149 [32m+[m
+ .../operations/client_bulk_write/results_merger.ts |  260 [32m+[m
+ .../node_modules/mongodb/src/operations/command.ts |  183 [32m+[m
+ .../node_modules/mongodb/src/operations/count.ts   |   74 [32m+[m
+ .../mongodb/src/operations/create_collection.ts    |  221 [32m+[m
+ .../node_modules/mongodb/src/operations/delete.ts  |  183 [32m+[m
+ .../mongodb/src/operations/distinct.ts             |   92 [32m+[m
+ .../node_modules/mongodb/src/operations/drop.ts    |  132 [32m+[m
+ .../src/operations/estimated_document_count.ts     |   61 [32m+[m
+ .../mongodb/src/operations/execute_operation.ts    |  314 [32m+[m
+ .../node_modules/mongodb/src/operations/find.ts    |  263 [32m+[m
+ .../mongodb/src/operations/find_and_modify.ts      |  319 [32m+[m
+ .../mongodb/src/operations/get_more.ts             |  108 [32m+[m
+ .../node_modules/mongodb/src/operations/indexes.ts |  418 [32m+[m
+ .../node_modules/mongodb/src/operations/insert.ts  |  108 [32m+[m
+ .../mongodb/src/operations/kill_cursors.ts         |   64 [32m+[m
+ .../mongodb/src/operations/list_collections.ts     |  108 [32m+[m
+ .../mongodb/src/operations/list_databases.ts       |   68 [32m+[m
+ .../mongodb/src/operations/operation.ts            |  181 [32m+[m
+ .../mongodb/src/operations/profiling_level.ts      |   46 [32m+[m
+ .../mongodb/src/operations/remove_user.ts          |   36 [32m+[m
+ .../node_modules/mongodb/src/operations/rename.ts  |   55 [32m+[m
+ .../mongodb/src/operations/run_command.ts          |   79 [32m+[m
+ .../src/operations/search_indexes/create.ts        |   56 [32m+[m
+ .../mongodb/src/operations/search_indexes/drop.ts  |   58 [32m+[m
+ .../src/operations/search_indexes/update.ts        |   45 [32m+[m
+ .../mongodb/src/operations/set_profiling_level.ts  |   74 [32m+[m
+ .../node_modules/mongodb/src/operations/stats.ts   |   37 [32m+[m
+ .../node_modules/mongodb/src/operations/update.ts  |  318 [32m+[m
+ .../mongodb/src/operations/validate_collection.ts  |   50 [32m+[m
+ .../node_modules/mongodb/src/read_concern.ts       |   88 [32m+[m
+ .../node_modules/mongodb/src/read_preference.ts    |  265 [32m+[m
+ .../mongodb/src/resource_management.ts             |   74 [32m+[m
+ .../node_modules/mongodb/src/sdam/common.ts        |   74 [32m+[m
+ .../node_modules/mongodb/src/sdam/events.ts        |  219 [32m+[m
+ .../node_modules/mongodb/src/sdam/monitor.ts       |  771 [32m++[m
+ .../node_modules/mongodb/src/sdam/server.ts        |  577 [32m++[m
+ .../mongodb/src/sdam/server_description.ts         |  291 [32m+[m
+ .../mongodb/src/sdam/server_selection.ts           |  323 [32m+[m
+ .../mongodb/src/sdam/server_selection_events.ts    |  142 [32m+[m
+ .../node_modules/mongodb/src/sdam/srv_polling.ts   |  146 [32m+[m
+ .../node_modules/mongodb/src/sdam/topology.ts      | 1154 [32m+++[m
+ .../mongodb/src/sdam/topology_description.ts       |  548 [32m++[m
+ .../mongoose/node_modules/mongodb/src/sessions.ts  | 1166 [32m+++[m
+ .../mongoose/node_modules/mongodb/src/sort.ts      |  141 [32m+[m
+ .../mongoose/node_modules/mongodb/src/timeout.ts   |  405 [32m+[m
+ .../node_modules/mongodb/src/transactions.ts       |  196 [32m+[m
+ .../mongoose/node_modules/mongodb/src/utils.ts     | 1509 [32m++++[m
+ .../node_modules/mongodb/src/write_concern.ts      |  183 [32m+[m
+ .../mongoose/node_modules/mongodb/tsconfig.json    |   48 [32m+[m
+ Backend/node_modules/mongoose/package.json         |  123 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/aggregate.d.ts |   22 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/augmentations.d.ts |    4 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/connection.d.ts    |   41 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/cursor.d.ts    |    2 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/document.d.ts  |  115 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/expressions.d.ts   |   18 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/index.d.ts     |  303 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/indexes.d.ts   |   75 [32m+[m[31m-[m
+ .../mongoose/types/inferhydrateddoctype.d.ts       |  151 [31m-[m
+ .../mongoose/types/inferrawdoctype.d.ts            |  244 [32m+[m[31m-[m
+ .../mongoose/types/inferschematype.d.ts            |   81 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/middlewares.d.ts   |   24 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/models.d.ts    | 1116 [32m+[m[31m--[m
+ .../mongoose/types/mongooseoptions.d.ts            |   52 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/pipelinestage.d.ts |    8 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/populate.d.ts  |   56 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/query.d.ts     |  461 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/schemaoptions.d.ts |   37 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/schematypes.d.ts   |   88 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/tracing.d.ts   |   10 [31m-[m
+ Backend/node_modules/mongoose/types/types.d.ts     |   23 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/utility.d.ts   |  297 [32m+[m[31m-[m
+ .../node_modules/mongoose/types/validation.d.ts    |   32 [32m+[m[31m-[m
+ Backend/node_modules/mongoose/types/virtuals.d.ts  |   20 [32m+[m[31m-[m
+ Backend/node_modules/mquery/History.md             |   14 [31m-[m
+ Backend/node_modules/mquery/README.md              |  158 [32m+[m[31m-[m
+ .../mquery/lib/collection/collection.js            |    4 [32m+[m[31m-[m
+ Backend/node_modules/mquery/lib/collection/node.js |   20 [32m+[m[31m-[m
+ Backend/node_modules/mquery/lib/mquery.js          |  229 [32m+[m[31m-[m
+ Backend/node_modules/mquery/lib/permissions.js     |   27 [32m+[m[31m-[m
+ Backend/node_modules/mquery/package.json           |   11 [32m+[m[31m-[m
+ Backend/node_modules/sift/README.md                |   38 [32m+[m[31m-[m
+ Backend/node_modules/sift/es/index.js              |  144 [32m+[m[31m-[m
+ Backend/node_modules/sift/es/index.js.map          |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/es5m/index.js            |  155 [32m+[m[31m-[m
+ Backend/node_modules/sift/es5m/index.js.map        |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/core.d.ts            |   19 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/index.d.ts           |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/index.js             |  155 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/index.js.map         |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/operations.d.ts      |   17 [32m+[m[31m-[m
+ Backend/node_modules/sift/lib/utils.d.ts           |   13 [31m-[m
+ Backend/node_modules/sift/package.json             |   32 [32m+[m[31m-[m
+ Backend/node_modules/sift/sift.csp.min.js          |  156 [32m+[m[31m-[m
+ Backend/node_modules/sift/sift.csp.min.js.map      |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/sift.min.js              |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/sift.min.js.map          |    2 [32m+[m[31m-[m
+ Backend/node_modules/sift/src/core.ts              |   56 [32m+[m[31m-[m
+ Backend/node_modules/sift/src/index.ts             |   11 [32m+[m[31m-[m
+ Backend/node_modules/sift/src/operations.ts        |  103 [32m+[m[31m-[m
+ Backend/node_modules/sift/src/utils.ts             |   25 [32m+[m[31m-[m
+ Backend/node_modules/tr46/lib/mappingTable.json    |    2 [32m+[m[31m-[m
+ Backend/node_modules/tr46/lib/regexes.js           |   18 [32m+[m[31m-[m
+ Backend/node_modules/tr46/package.json             |   17 [32m+[m[31m-[m
+ Backend/node_modules/webidl-conversions/README.md  |   38 [32m+[m[31m-[m
+ .../node_modules/webidl-conversions/lib/index.js   |  138 [32m+[m[31m-[m
+ .../node_modules/webidl-conversions/package.json   |   23 [32m+[m[31m-[m
+ Backend/node_modules/whatwg-url/README.md          |    2 [32m+[m[31m-[m
+ Backend/node_modules/whatwg-url/lib/URL.js         |    2 [32m+[m[31m-[m
+ .../node_modules/whatwg-url/lib/URLSearchParams.js |    2 [32m+[m[31m-[m
+ .../whatwg-url/lib/url-state-machine.js            |   33 [32m+[m[31m-[m
+ Backend/node_modules/whatwg-url/lib/utils.js       |   60 [32m+[m[31m-[m
+ Backend/node_modules/whatwg-url/package.json       |   21 [32m+[m[31m-[m
+ Backend/package-lock.json                          |  179 [32m+[m[31m-[m
+ Backend/package.json                               |    3 [32m+[m[31m-[m
+ Backend/src/app.js                                 |   25 [32m+[m
+ Backend/src/config/db.js                           |   14 [32m+[m
+ Backend/src/controllers/authController.js          |   32 [32m+[m
+ Backend/src/controllers/bookingController.js       |   52 [32m+[m
+ Backend/src/controllers/eventController.js         |   83 [32m+[m
+ Backend/src/middleware/auth.js                     |   35 [32m+[m
+ Backend/src/models/Booking.js                      |   34 [32m+[m
+ Backend/src/models/Event.js                        |   56 [32m+[m
+ Backend/src/models/User.js                         |   39 [32m+[m
+ Backend/src/routes/authRoutes.js                   |    9 [32m+[m
+ Backend/src/routes/bookingRoutes.js                |   10 [32m+[m
+ Backend/src/routes/eventRoutes.js                  |   23 [32m+[m
+ Backend/src/server.js                              |   21 [32m+[m
+ Backend/src/services/authService.js                |   66 [32m+[m
+ Backend/src/services/bookingService.js             |   83 [32m+[m
+ Backend/src/services/eventService.js               |  269 [32m+[m
+ Backend/tests/integration/auth.login.test.js       |   96 [32m+[m
+ Backend/tests/integration/auth.middleware.test.js  |  106 [32m+[m
+ Backend/tests/integration/auth.register.test.js    |   69 [32m+[m
+ Backend/tests/integration/bookings.test.js         |  238 [32m+[m
+ Backend/tests/integration/events.test.js           |  333 [32m+[m
+ frontend/.gitignore                                |   24 [32m+[m
+ frontend/README.md                                 |   16 [32m+[m
+ frontend/eslint.config.js                          |   21 [32m+[m
+ frontend/index.html                                |   13 [32m+[m
+ frontend/package-lock.json                         | 3981 [32m+++++++++[m
+ frontend/package.json                              |   35 [32m+[m
+ frontend/public/favicon.svg                        |    1 [32m+[m
+ frontend/public/icons.svg                          |   24 [32m+[m
+ frontend/src/App.css                               |    1 [32m+[m
+ frontend/src/App.jsx                               |   44 [32m+[m
+ frontend/src/api/axiosClient.js                    |   18 [32m+[m
+ frontend/src/assets/hero.png                       |  Bin [31m0[m -> [32m13057[m bytes
+ frontend/src/assets/react.svg                      |    1 [32m+[m
+ frontend/src/assets/vite.svg                       |    1 [32m+[m
+ frontend/src/components/EventCard.jsx              |   99 [32m+[m
+ frontend/src/components/EventFormModal.jsx         |  189 [32m+[m
+ frontend/src/components/Navbar.jsx                 |   83 [32m+[m
+ frontend/src/components/ProtectedRoute.jsx         |   16 [32m+[m
+ frontend/src/context/AuthContext.jsx               |   70 [32m+[m
+ .../spec/dist/index.js => frontend/src/index.css   |    0
+ frontend/src/main.jsx                              |   10 [32m+[m
+ frontend/src/pages/AdminEventsPage.jsx             |  171 [32m+[m
+ frontend/src/pages/EventsPage.jsx                  |  192 [32m+[m
+ frontend/src/pages/LoginPage.jsx                   |   76 [32m+[m
+ frontend/src/pages/MyBookingsPage.jsx              |   92 [32m+[m
+ frontend/src/pages/RegisterPage.jsx                |  100 [32m+[m
+ frontend/vite.config.js                            |   16 [32m+[m
+ 1056 files changed, 122086 insertions(+), 25998 deletions(-)
+
+[33mcommit b2eefe15521105e1a8d78071354ee7e891de68f6[m
+Author: prince kumar <princekumar22205@gmail.com>
+Date:   Sat Dec 12 22:46:34 2026 +0530
+
+    test: add integration tests for POST /api/auth/login
+    
+    Add Jest and Supertest tests covering valid login JWT issuance, wrong password and unknown email 401 handling, and missing credential validation.
+    
+    Co-authored-by: Gemini <gemini@users.noreply.github.com>
+
+ tests/integration/auth.login.test.js | 96 [32m++++++++++++++++++++++++++++++++++++[m
+ 1 file changed, 96 insertions(+)
+
+[33mcommit f5465a9a4cd51a879770741a2f87f6a759f17686[m
+Author: prince kumar <princekumar22205@gmail.com>
+Date:   Sat Dec 12 22:36:20 2026 +0530
+
+    feat: implement ticket booking, seat addition, my-bookings, and cancellation with TDD
+    
+    Add Booking model, POST /api/events/:id/book with atomic seat decrement, POST /api/events/:id/add-seats for admins, GET /api/bookings/me, and POST /api/bookings/:id/cancel with owner verification and seat restoration.
+    
+    Co-authored-by: Gemini <gemini@users.noreply.github.com>
+
+ src/controllers/bookingController.js |  37 [32m++++++[m[31m---[m
+ src/controllers/eventController.js   |  13 [32m++++[m
+ src/models/Booking.js                |   4 [32m+[m[31m-[m
+ src/routes/bookingRoutes.js          |  11 [32m+[m[31m--[m
+ src/routes/eventRoutes.js            |   4 [32m+[m
+ src/services/bookingService.js       |  75 [32m+++++++++[m[31m---------[m
+ src/services/eventService.js         |  21 [32m+++++[m
+ tests/integration/bookings.test.js   | 144 [32m+++++++++++++++++++++++[m[31m------------[m
+ 8 files changed, 201 insertions(+), 108 deletions(-)
