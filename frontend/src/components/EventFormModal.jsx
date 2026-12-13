@@ -3,16 +3,18 @@ import { X } from 'lucide-react';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 
+const EMPTY_FORM = {
+  eventCode: '',
+  name: '',
+  venue: '',
+  category: 'conference',
+  date: '',
+  price: 0,
+  availableSeats: 50,
+};
+
 export default function EventFormModal({ isOpen, onClose, onSubmit, initialData }) {
-  const [form, setForm] = useState({
-    eventCode: '',
-    name: '',
-    venue: '',
-    category: 'conference',
-    date: '',
-    price: 0,
-    availableSeats: 50,
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -31,20 +33,17 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
         availableSeats: initialData.availableSeats ?? 50,
       });
     } else {
-      setForm({
-        eventCode: '',
-        name: '',
-        venue: '',
-        category: 'conference',
-        date: '',
-        price: 0,
-        availableSeats: 50,
-      });
+      setForm(EMPTY_FORM);
     }
     setError('');
+    setSubmitting(false);
   }, [initialData, isOpen]);
 
   if (!isOpen) return null;
+
+  const handleChange = (field) => (e) => {
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,7 +51,10 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
     setError('');
     try {
       await onSubmit({
-        ...form,
+        eventCode: form.eventCode.trim(),
+        name: form.name.trim(),
+        venue: form.venue.trim(),
+        category: form.category,
         date: new Date(form.date).toISOString(),
         price: Number(form.price),
         availableSeats: Number(form.availableSeats),
@@ -67,12 +69,16 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
 
   return (
     <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl">
+      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-slate-900">
             {initialData ? 'Edit Event' : 'Create New Event'}
           </h2>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-slate-400 hover:text-slate-600 cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -82,23 +88,28 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Event Code</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Event Code
+              </label>
               <input
                 required
                 placeholder="EVT-101"
                 value={form.eventCode}
-                onChange={(e) => setForm({ ...form, eventCode: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                onChange={handleChange('eventCode')}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Category
+              </label>
               <select
                 value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm capitalize"
+                onChange={handleChange('category')}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm capitalize focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -110,63 +121,75 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Event Name</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Event Name
+            </label>
             <input
               required
               placeholder="Cloud & AI Summit"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              onChange={handleChange('name')}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Venue</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Venue
+            </label>
             <input
               required
               placeholder="Bengaluru Convention Center"
               value={form.venue}
-              onChange={(e) => setForm({ ...form, venue: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              onChange={handleChange('venue')}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-3 sm:col-span-1">
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Date & Time</label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Date &amp; Time
+              </label>
               <input
                 type="datetime-local"
                 required
                 value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                onChange={handleChange('date')}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Price (₹)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Price (₹)
+              </label>
               <input
                 type="number"
                 min={0}
                 required
                 value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                onChange={handleChange('price')}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
+
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Seats</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Available Seats
+              </label>
               <input
                 type="number"
                 min={0}
                 required
                 value={form.availableSeats}
-                onChange={(e) => setForm({ ...form, availableSeats: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                onChange={handleChange('availableSeats')}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
@@ -177,7 +200,7 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer"
             >
               {submitting ? 'Saving...' : initialData ? 'Update Event' : 'Create Event'}
             </button>

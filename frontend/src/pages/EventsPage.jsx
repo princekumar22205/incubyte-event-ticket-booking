@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, RotateCcw } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
+import { useAuth } from '../context/AuthContext';
 import EventCard from '../components/EventCard';
+import BookingModal from '../components/BookingModal';
 
 const INITIAL_FILTERS = {
   name: '',
@@ -14,8 +17,11 @@ const INITIAL_FILTERS = {
 };
 
 export default function EventsPage() {
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [selectedEvent, setSelectedEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
@@ -25,8 +31,7 @@ export default function EventsPage() {
       const params = Object.fromEntries(
         Object.entries(activeFilters).filter(([, val]) => String(val).trim() !== '')
       );
-      const hasFilters = Object.keys(params).length > 0;
-      const endpoint = hasFilters ? '/events/search' : '/events';
+      const endpoint = Object.keys(params).length > 0 ? '/events/search' : '/events';
       const { data } = await axiosClient.get(endpoint, { params });
       setEvents(data.events || []);
     } catch (err) {
@@ -53,21 +58,22 @@ export default function EventsPage() {
     fetchEvents(INITIAL_FILTERS);
   };
 
-  const handleBookTickets = async (eventId, tickets) => {
-    setFeedback({ type: '', text: '' });
-    try {
-      await axiosClient.post(`/events/${eventId}/book`, { tickets });
-      setFeedback({
-        type: 'success',
-        text: `Successfully booked ${tickets} ticket(s)!`,
-      });
-      await fetchEvents(filters);
-    } catch (err) {
-      setFeedback({
-        type: 'error',
-        text: err.response?.data?.message || 'Unable to complete booking',
-      });
+  const handleOpenBooking = (event) => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
     }
+    setSelectedEvent(event);
+  };
+
+  const handleConfirmBooking = async (eventId, tickets) => {
+    setFeedback({ type: '', text: '' });
+    await axiosClient.post(`/events/${eventId}/book`, { tickets });
+    setFeedback({
+      type: 'success',
+      text: `Confirmed ${tickets} ticket(s) for ${selectedEvent?.name || 'event'}.`,
+    });
+    await fetchEvents(filters);
   };
 
   return (
@@ -75,11 +81,10 @@ export default function EventsPage() {
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-slate-900">Upcoming Events</h1>
         <p className="text-slate-600 mt-1">
-          Search by name, venue, category, date range, or price range and reserve seats instantly.
+          Search by name, venue, category, date range, or price range and book tickets.
         </p>
       </div>
 
-      {/* Multi-Criteria Search Filter Bar */}
       <form
         onSubmit={handleSearch}
         className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
@@ -125,24 +130,20 @@ export default function EventsPage() {
             className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
           />
         </div>
-        <div>
-          <input
-            type="date"
-            aria-label="Start Date"
-            value={filters.startDate}
-            onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-          />
-        </div>
-        <div>
-          <input
-            type="date"
-            aria-label="End Date"
-            value={filters.endDate}
-            onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-            className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-          />
-        </div>
+        <input
+          type="date"
+          aria-label="Start Date"
+          value={filters.startDate}
+          onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+          className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+        />
+        <input
+          type="date"
+          aria-label="End Date"
+          value={filters.endDate}
+          onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+          className="px-3 py-2 border border-slate-300 rounded-lg text-sm"
+        />
         <div className="sm:col-span-2 flex items-center gap-2">
           <button
             type="submit"
@@ -183,10 +184,21 @@ export default function EventsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <EventCard key={event._id} event={event} onBook={handleBookTickets} />
+            <EventCard
+              key={event._id}
+              event={event}
+              onBook={() => handleOpenBooking(event)}
+            />
           ))}
         </div>
       )}
+
+      <BookingModal
+        event={selectedEvent}
+        isOpen={Boolean(selectedEvent)}
+        onClose={() => setSelectedEvent(null)}
+        onConfirm={handleConfirmBooking}
+      />
     </div>
   );
 }
