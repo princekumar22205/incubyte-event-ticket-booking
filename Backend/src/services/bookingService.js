@@ -14,12 +14,20 @@ const assertValidObjectId = (id, label = 'ID') => {
   }
 };
 
+const parseStrictPositiveInt = (value) => {
+  if (typeof value === 'boolean' || value === null || value === undefined || value === '') {
+    return NaN;
+  }
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 1 ? num : NaN;
+};
+
 const bookEventTickets = async (eventId, ticketsCount, userId) => {
   assertValidObjectId(eventId, 'event ID');
 
-  const count = Number(ticketsCount);
-  if (!Number.isInteger(count) || count < 1) {
-    throw createHttpError('Tickets must be a positive integer', 400);
+  const count = parseStrictPositiveInt(ticketsCount);
+  if (Number.isNaN(count)) {
+    throw createHttpError('Tickets must be a whole number of at least 1', 400);
   }
 
   const event = await Event.findById(eventId);
@@ -27,13 +35,22 @@ const bookEventTickets = async (eventId, ticketsCount, userId) => {
     throw createHttpError('Event not found', 404);
   }
 
+  const now = new Date();
+  if (new Date(event.date) <= now) {
+    throw createHttpError('Cannot book tickets for an event that has already started or passed', 400);
+  }
+
   const updatedEvent = await Event.findOneAndUpdate(
-    { _id: eventId, availableSeats: { $gte: count } },
+    { _id: eventId, date: { $gt: now }, availableSeats: { $gte: count } },
     { $inc: { availableSeats: -count } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!updatedEvent) {
+    const latestEvent = await Event.findById(eventId);
+    if (latestEvent && new Date(latestEvent.date) <= new Date()) {
+      throw createHttpError('Cannot book tickets for an event that has already started or passed', 400);
+    }
     throw createHttpError('Not enough available seats', 400);
   }
 
@@ -46,14 +63,15 @@ const bookEventTickets = async (eventId, ticketsCount, userId) => {
   });
 };
 
-const getMyBookings = async (userId) => {
-  return Booking.find({ user: userId }).sort({ createdAt: -1 });
-};
+const getMyBookings = async (userId) =>
+  Booking.find({ user: userId })
+    .populate('event', 'eventCode name venue category date price')
+    .sort({ createdAt: -1 });
 
 const cancelBookingById = async (bookingId, userId) => {
   assertValidObjectId(bookingId, 'booking ID');
 
-  const booking = await Booking.findById(bookingId);
+  const booking = await Booking.findById(bookingId).populate('event', 'date');
   if (!booking) {
     throw createHttpError('Booking not found', 404);
   }
@@ -66,14 +84,26 @@ const cancelBookingById = async (bookingId, userId) => {
     throw createHttpError('Booking is already cancelled', 400);
   }
 
-  booking.status = 'cancelled';
-  await booking.save();
+  if (booking.event && new Date(booking.event.date) <= new Date()) {
+    throw createHttpError('Cannot cancel a booking after the event has started', 400);
+  }
 
-  await Event.findByIdAndUpdate(booking.event, {
+  const cancelledBooking = await Booking.findOneAndUpdate(
+    { _id: bookingId, status: 'confirmed' },
+    { $set: { status: 'cancelled' } },
+    { returnDocument: 'after' }
+  );
+
+  if (!cancelledBooking) {
+    throw createHttpError('Booking is already cancelled', 400);
+  }
+
+  const eventId = booking.event?._id || booking.event;
+  await Event.findByIdAndUpdate(eventId, {
     $inc: { availableSeats: booking.tickets },
   });
 
-  return booking;
+  return cancelledBooking;
 };
 
 module.exports = {

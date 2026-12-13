@@ -32,4 +32,4 @@ const authorize = (...allowedRoles) => {
   };
 };
 
-module.exports = { protect, authorize };
+module.exports = { protect, authorize, getJwtSecret };

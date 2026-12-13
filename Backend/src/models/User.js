@@ -23,7 +23,10 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['user', 'organizer'],
+      enum: {
+        values: ['user', 'admin'],
+        message: 'Role must be either user or admin',
+      },
       default: 'user',
     },
   },

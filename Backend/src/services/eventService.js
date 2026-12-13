@@ -17,8 +17,18 @@ const assertValidObjectId = (id) => {
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const parseDateValue = (rawDate, fieldName) => {
-  const parsed = new Date(rawDate);
+const parseStrictInteger = (value) => {
+  if (typeof value === 'boolean' || value === null || value === undefined || value === '') {
+    return NaN;
+  }
+  const num = Number(value);
+  return Number.isInteger(num) ? num : NaN;
+};
+
+const parseDateValue = (rawDate, fieldName, endOfDayIfDateOnly = false) => {
+  const raw = String(rawDate).trim();
+  const isDateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
+  const parsed = new Date(isDateOnly && endOfDayIfDateOnly ? `${raw}T23:59:59.999Z` : raw);
   if (Number.isNaN(parsed.getTime())) {
     throw createHttpError(`Invalid ${fieldName} value`, 400);
   }
@@ -46,6 +56,7 @@ const createEvent = async (payload, userId) => {
     );
   }
 
+  const normalizedCode = String(eventCode).trim();
   const normalizedCategory = String(category).trim().toLowerCase();
   if (!EVENT_CATEGORIES.includes(normalizedCategory)) {
     throw createHttpError(
@@ -60,18 +71,23 @@ const createEvent = async (payload, userId) => {
   }
 
   const numericPrice = Number(price);
-  if (Number.isNaN(numericPrice) || numericPrice < 0) {
+  if (typeof price === 'boolean' || Number.isNaN(numericPrice) || numericPrice < 0) {
     throw createHttpError('Ticket price cannot be negative', 400);
   }
 
-  const seats = Number(availableSeats);
-  if (!Number.isInteger(seats) || seats < 0) {
+  const seats = parseStrictInteger(availableSeats);
+  if (Number.isNaN(seats) || seats < 0) {
     throw createHttpError('Available seats must be a non-negative integer', 400);
+  }
+
+  const duplicate = await Event.findOne({ eventCode: normalizedCode });
+  if (duplicate) {
+    throw createHttpError('An event with this eventCode already exists', 409);
   }
 
   try {
     return await Event.create({
-      eventCode: String(eventCode).trim(),
+      eventCode: normalizedCode,
       name: String(name).trim(),
       venue: String(venue).trim(),
       category: normalizedCategory,
@@ -93,50 +109,91 @@ const getUpcomingEvents = async () => {
 };
 
 const searchEvents = async (query = {}) => {
-  const { name, venue, category, startDate, endDate, minPrice, maxPrice } = query;
+  const { search, name, venue, category, upcoming, startDate, endDate, minPrice, maxPrice } =
+    query;
   const filter = {};
+  const andConditions = [];
 
-  if (name && String(name).trim()) {
-    filter.name = new RegExp(escapeRegex(String(name).trim()), 'i');
+  const searchTerm = (search || name || '').trim();
+  if (searchTerm) {
+    const regex = new RegExp(escapeRegex(searchTerm), 'i');
+    andConditions.push({
+      $or: [{ name: regex }, { venue: regex }, { eventCode: regex }],
+    });
   }
 
   if (venue && String(venue).trim()) {
-    filter.venue = new RegExp(escapeRegex(String(venue).trim()), 'i');
+    andConditions.push({
+      venue: new RegExp(escapeRegex(String(venue).trim()), 'i'),
+    });
   }
 
   if (category && String(category).trim()) {
     filter.category = String(category).trim().toLowerCase();
   }
 
-  if (startDate || endDate) {
-    filter.date = {};
-    if (startDate) {
-      filter.date.$gte = parseDateValue(startDate, 'startDate');
+  if (String(upcoming).toLowerCase() === 'true' || startDate || endDate) {
+    const dateFilter = {};
+    if (String(upcoming).toLowerCase() === 'true') {
+      dateFilter.$gt = new Date();
     }
-    if (endDate) {
-      filter.date.$lte = parseDateValue(endDate, 'endDate');
+    const parsedStart = startDate ? parseDateValue(startDate, 'startDate') : null;
+    const parsedEnd = endDate ? parseDateValue(endDate, 'endDate', true) : null;
+    if (parsedStart && parsedEnd && parsedStart > parsedEnd) {
+      throw createHttpError('startDate cannot be after endDate', 400);
     }
+    if (parsedStart) {
+      dateFilter.$gte = parsedStart;
+    }
+    if (parsedEnd) {
+      dateFilter.$lte = parsedEnd;
+    }
+    andConditions.push({ date: dateFilter });
   }
 
   if (minPrice !== undefined || maxPrice !== undefined) {
-    filter.price = {};
+    const priceFilter = {};
+    let parsedMin = null;
+    let parsedMax = null;
+
     if (minPrice !== undefined && String(minPrice).trim() !== '') {
-      const min = Number(minPrice);
-      if (Number.isNaN(min) || min < 0) {
+      parsedMin = Number(minPrice);
+      if (Number.isNaN(parsedMin) || parsedMin < 0) {
         throw createHttpError('Invalid minPrice filter', 400);
       }
-      filter.price.$gte = min;
+      priceFilter.$gte = parsedMin;
     }
     if (maxPrice !== undefined && String(maxPrice).trim() !== '') {
-      const max = Number(maxPrice);
-      if (Number.isNaN(max) || max < 0) {
+      parsedMax = Number(maxPrice);
+      if (Number.isNaN(parsedMax) || parsedMax < 0) {
         throw createHttpError('Invalid maxPrice filter', 400);
       }
-      filter.price.$lte = max;
+      priceFilter.$lte = parsedMax;
+    }
+    if (parsedMin !== null && parsedMax !== null && parsedMin > parsedMax) {
+      throw createHttpError('minPrice cannot exceed maxPrice', 400);
+    }
+    if (Object.keys(priceFilter).length > 0) {
+      filter.price = priceFilter;
     }
   }
 
+  if (andConditions.length > 0) {
+    filter.$and = andConditions;
+  }
+
   return Event.find(filter).sort({ date: 1 });
+};
+
+const getEventById = async (id) => {
+  assertValidObjectId(id);
+
+  const event = await Event.findById(id);
+  if (!event) {
+    throw createHttpError('Event not found', 404);
+  }
+
+  return event;
 };
 
 const updateEventById = async (id, updates) => {
@@ -150,10 +207,18 @@ const updateEventById = async (id, updates) => {
   const allowedUpdates = {};
 
   if (updates.eventCode !== undefined) {
-    if (!String(updates.eventCode).trim()) {
+    const normalizedCode = String(updates.eventCode).trim();
+    if (!normalizedCode) {
       throw createHttpError('Event code cannot be empty', 400);
     }
-    allowedUpdates.eventCode = String(updates.eventCode).trim();
+    const duplicate = await Event.findOne({
+      eventCode: normalizedCode,
+      _id: { $ne: id },
+    });
+    if (duplicate) {
+      throw createHttpError('An event with this eventCode already exists', 409);
+    }
+    allowedUpdates.eventCode = normalizedCode;
   }
 
   if (updates.name !== undefined) {
@@ -191,15 +256,15 @@ const updateEventById = async (id, updates) => {
 
   if (updates.price !== undefined) {
     const numericPrice = Number(updates.price);
-    if (Number.isNaN(numericPrice) || numericPrice < 0) {
+    if (typeof updates.price === 'boolean' || Number.isNaN(numericPrice) || numericPrice < 0) {
       throw createHttpError('Ticket price cannot be negative', 400);
     }
     allowedUpdates.price = numericPrice;
   }
 
   if (updates.availableSeats !== undefined) {
-    const seats = Number(updates.availableSeats);
-    if (!Number.isInteger(seats) || seats < 0) {
+    const seats = parseStrictInteger(updates.availableSeats);
+    if (Number.isNaN(seats) || seats < 0) {
       throw createHttpError('Available seats must be a non-negative integer', 400);
     }
     allowedUpdates.availableSeats = seats;
@@ -207,7 +272,7 @@ const updateEventById = async (id, updates) => {
 
   try {
     return await Event.findByIdAndUpdate(id, allowedUpdates, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
   } catch (error) {
@@ -238,18 +303,19 @@ const deleteEventById = async (id) => {
   await Event.findByIdAndDelete(id);
   return existing;
 };
+
 const addSeatsToEvent = async (id, seatsToAdd) => {
   assertValidObjectId(id);
 
-  const count = Number(seatsToAdd);
-  if (!Number.isInteger(count) || count < 1) {
+  const count = parseStrictInteger(seatsToAdd);
+  if (Number.isNaN(count) || count < 1) {
     throw createHttpError('Seats must be a positive integer', 400);
   }
 
   const updatedEvent = await Event.findByIdAndUpdate(
     id,
     { $inc: { availableSeats: count } },
-    { new: true, runValidators: true }
+    { returnDocument: 'after', runValidators: true }
   );
 
   if (!updatedEvent) {
@@ -263,7 +329,8 @@ module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
+  getEventById,
   updateEventById,
   deleteEventById,
-  addSeatsToEvent
+  addSeatsToEvent,
 };

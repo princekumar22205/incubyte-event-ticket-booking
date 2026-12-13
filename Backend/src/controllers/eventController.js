@@ -1,7 +1,7 @@
 const eventService = require('../services/eventService');
 
 const handleControllerError = (res, error) => {
-  if (error.name === 'ValidationError') {
+  if (error.name === 'ValidationError' || error.name === 'CastError') {
     return res.status(400).json({ message: error.message });
   }
   const status = error.statusCode || 500;
@@ -22,7 +22,10 @@ const createEvent = async (req, res) => {
 
 const getEvents = async (req, res) => {
   try {
-    const events = await eventService.getUpcomingEvents();
+    const hasQueryFilters = Object.keys(req.query || {}).length > 0;
+    const events = hasQueryFilters
+      ? await eventService.searchEvents(req.query)
+      : await eventService.getUpcomingEvents();
     return res.status(200).json({ events });
   } catch (error) {
     return handleControllerError(res, error);
@@ -33,6 +36,15 @@ const searchEvents = async (req, res) => {
   try {
     const events = await eventService.searchEvents(req.query);
     return res.status(200).json({ events });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+
+const getEventById = async (req, res) => {
+  try {
+    const event = await eventService.getEventById(req.params.id);
+    return res.status(200).json({ event });
   } catch (error) {
     return handleControllerError(res, error);
   }
@@ -77,7 +89,8 @@ module.exports = {
   createEvent,
   getEvents,
   searchEvents,
+  getEventById,
   updateEvent,
   deleteEvent,
-  addSeats
+  addSeats,
 };
