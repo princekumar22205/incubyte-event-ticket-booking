@@ -1,6 +1,9 @@
+require('dotenv').config();
+const os = require('os');
 const request = require('supertest');
 const mongoose = require('mongoose');
 const jwt = require('jsonwebtoken');
+const User = require('../../src/models/User');
 const app = require('../../src/app');
 const Event = require('../../src/models/Event');
 const Booking = require('../../src/models/Booking');
@@ -18,19 +21,27 @@ beforeAll(async () => {
   await mongoose.connect(TEST_MONGO_URI, {
     serverSelectionTimeoutMS: 5000,
     connectTimeoutMS: 5000,
+    runtimeAdapters: { os },
   });
 }, 20000);
 
 afterEach(async () => {
   if (mongoose.connection.readyState === 1) {
-    await Booking.deleteMany({});
-    await Event.deleteMany({});
+    await Promise.all([
+      Booking.deleteMany({}),
+      Event.deleteMany({}),
+      User.deleteMany({}),
+    ]);
   }
 });
 
 afterAll(async () => {
   if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
+    await Promise.all([
+      Booking.deleteMany({}),
+      Event.deleteMany({}),
+      User.deleteMany({}),
+    ]);
   }
   await mongoose.disconnect();
 }, 20000);
@@ -77,30 +88,52 @@ describe('Event Seats & Booking Endpoints', () => {
       expect(res.body.booking.tickets).toBe(3);
       expect(res.body.booking.totalPrice).toBe(900);
       expect(res.body.booking.status).toBe('confirmed');
+      expect(res.body.booking).toHaveProperty('createdAt');
 
       const updatedEvent = await Event.findById(event._id);
       expect(updatedEvent.availableSeats).toBe(7);
     });
 
-    it('should return 400 when requested tickets exceed availableSeats or tickets is invalid', async () => {
+    it('should reject invalid ticket counts (overbooking, zero, decimal, boolean) without changing seats', async () => {
       const event = await createSampleEvent({ availableSeats: 2 });
+      const token = makeToken('user');
 
-      const overbookRes = await request(app)
-        .post(`/api/events/${event._id}/book`)
-        .set('Authorization', `Bearer ${makeToken('user')}`)
-        .send({ tickets: 5 });
-
-      expect(overbookRes.statusCode).toBe(400);
-
-      const invalidCountRes = await request(app)
-        .post(`/api/events/${event._id}/book`)
-        .set('Authorization', `Bearer ${makeToken('user')}`)
-        .send({ tickets: 0 });
-
-      expect(invalidCountRes.statusCode).toBe(400);
+      for (const payload of [{ tickets: 5 }, { tickets: 0 }, { tickets: 1.5 }, { tickets: true }]) {
+        const res = await request(app)
+          .post(`/api/events/${event._id}/book`)
+          .set('Authorization', `Bearer ${token}`)
+          .send(payload);
+        expect(res.statusCode).toBe(400);
+      }
 
       const unchangedEvent = await Event.findById(event._id);
       expect(unchangedEvent.availableSeats).toBe(2);
+    });
+
+    it('should reject booking tickets for an event whose date and time have already passed', async () => {
+      const pastDate = new Date(Date.now() - 60 * 60 * 1000);
+      const { insertedId } = await Event.collection.insertOne({
+        eventCode: `EVT-PAST-${Date.now()}`,
+        name: 'Past Event',
+        venue: 'Old Hall',
+        category: 'concert',
+        date: pastDate,
+        price: 250,
+        availableSeats: 15,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const res = await request(app)
+        .post(`/api/events/${insertedId}/book`)
+        .set('Authorization', `Bearer ${makeToken('user')}`)
+        .send({ tickets: 2 });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toHaveProperty('message');
+
+      const unchanged = await Event.findById(insertedId);
+      expect(unchanged.availableSeats).toBe(15);
     });
 
     it('should return 404 when event does not exist', async () => {
@@ -140,7 +173,6 @@ describe('Event Seats & Booking Endpoints', () => {
         .send({ seats: 50 });
 
       expect(res.statusCode).toBe(200);
-      expect(res.body).toHaveProperty('event');
       expect(res.body.event.availableSeats).toBe(60);
     });
 
@@ -157,7 +189,7 @@ describe('Event Seats & Booking Endpoints', () => {
   });
 
   describe('GET /api/bookings/me', () => {
-    it('should return only the logged-in user bookings with status 200', async () => {
+    it('should return only the logged-in user bookings with populated event details', async () => {
       const event = await createSampleEvent();
       const userA = '65f1a2b3c4d5e6f7a8b9c0d1';
       const userB = '65f1a2b3c4d5e6f7a8b9c0d2';
@@ -184,9 +216,10 @@ describe('Event Seats & Booking Endpoints', () => {
         .set('Authorization', `Bearer ${makeToken('user', userA)}`);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body).toHaveProperty('bookings');
-      expect(res.body.bookings.length).toBe(1);
+      expect(res.body.bookings).toHaveLength(1);
       expect(res.body.bookings[0].user.toString()).toBe(userA);
+      expect(res.body.bookings[0].event.name).toBe(event.name);
+      expect(res.body.bookings[0].event.eventCode).toBe(event.eventCode);
     });
   });
 
@@ -208,11 +241,71 @@ describe('Event Seats & Booking Endpoints', () => {
         .set('Authorization', `Bearer ${makeToken('user', userId)}`);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body).toHaveProperty('booking');
       expect(res.body.booking.status).toBe('cancelled');
 
       const updatedEvent = await Event.findById(event._id);
       expect(updatedEvent.availableSeats).toBe(20);
+    });
+
+    it('should reject cancelling a booking twice without adding seats twice', async () => {
+      const event = await createSampleEvent({ availableSeats: 15 });
+      const userId = '65f1a2b3c4d5e6f7a8b9c0d1';
+      const token = makeToken('user', userId);
+
+      const booking = await Booking.create({
+        user: userId,
+        event: event._id,
+        tickets: 5,
+        totalPrice: 2500,
+        status: 'confirmed',
+      });
+
+      const firstRes = await request(app)
+        .post(`/api/bookings/${booking._id}/cancel`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(firstRes.statusCode).toBe(200);
+
+      const secondRes = await request(app)
+        .post(`/api/bookings/${booking._id}/cancel`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(secondRes.statusCode).toBe(400);
+
+      const updatedEvent = await Event.findById(event._id);
+      expect(updatedEvent.availableSeats).toBe(20);
+    });
+
+    it('should reject cancelling a booking after the event has already started', async () => {
+      const pastDate = new Date(Date.now() - 60 * 60 * 1000);
+      const { insertedId } = await Event.collection.insertOne({
+        eventCode: `EVT-STARTED-${Date.now()}`,
+        name: 'Already Started Event',
+        venue: 'Arena',
+        category: 'sports',
+        date: pastDate,
+        price: 300,
+        availableSeats: 10,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+
+      const userId = '65f1a2b3c4d5e6f7a8b9c0d1';
+      const booking = await Booking.create({
+        user: userId,
+        event: insertedId,
+        tickets: 2,
+        totalPrice: 600,
+        status: 'confirmed',
+      });
+
+      const res = await request(app)
+        .post(`/api/bookings/${booking._id}/cancel`)
+        .set('Authorization', `Bearer ${makeToken('user', userId)}`);
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).toHaveProperty('message');
+
+      const unchangedBooking = await Booking.findById(booking._id);
+      expect(unchangedBooking.status).toBe('confirmed');
     });
 
     it('should return 403 when another user tries to cancel the booking', async () => {
