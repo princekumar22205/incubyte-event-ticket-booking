@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -62,7 +62,9 @@ export default function RegisterPage() {
             <label className="block text-sm font-medium text-slate-700 mb-1">Password</label>
             <input
               type="password"
+              minLength={6}
               required
+              placeholder="At least 6 characters"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm"
@@ -76,7 +78,7 @@ export default function RegisterPage() {
               className="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm"
             >
               <option value="user">User (Book Tickets)</option>
-              <option value="admin">Admin (Manage Events & Seats)</option>
+              <option value="admin">Admin (Manage Events &amp; Seats)</option>
             </select>
           </div>
           <button

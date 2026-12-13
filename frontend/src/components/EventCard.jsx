@@ -1,7 +1,4 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { MapPin, Clock, Users, Tag } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 
 const CATEGORY_COLORS = {
   concert: 'bg-purple-100 text-purple-700',
@@ -11,26 +8,11 @@ const CATEGORY_COLORS = {
 };
 
 export default function EventCard({ event, onBook }) {
-  const { isAuthenticated } = useAuth();
-  const navigate = useNavigate();
-  const [tickets, setTickets] = useState(1);
-  const [bookingLoading, setBookingLoading] = useState(false);
+  const soldOut = event.availableSeats <= 0;
+  const hasStarted = new Date(event.date) <= new Date();
+  const bookingDisabled = soldOut || hasStarted;
 
-  const soldOut = event.availableSeats === 0;
-
-  const handleBookClick = async () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    setBookingLoading(true);
-    try {
-      await onBook(event._id, Number(tickets));
-      setTickets(1);
-    } finally {
-      setBookingLoading(false);
-    }
-  };
+  const buttonLabel = hasStarted ? 'Event Started' : soldOut ? 'Sold Out' : 'Book Tickets';
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition p-5 flex flex-col justify-between">
@@ -66,32 +48,28 @@ export default function EventCard({ event, onBook }) {
             </span>
             <span
               className={`flex items-center gap-1.5 text-xs font-medium ${
-                soldOut ? 'text-rose-600' : 'text-emerald-600'
+                hasStarted
+                  ? 'text-slate-500'
+                  : soldOut
+                    ? 'text-rose-600'
+                    : 'text-emerald-600'
               }`}
             >
               <Users className="w-4 h-4" />
-              {soldOut ? 'Sold Out' : `${event.availableSeats} seats left`}
+              {hasStarted ? 'Event started' : soldOut ? 'Sold Out' : `${event.availableSeats} seats left`}
             </span>
           </div>
         </div>
       </div>
 
-      <div className="pt-4 border-t border-slate-100 flex items-center gap-2">
-        <input
-          type="number"
-          min={1}
-          max={Math.max(1, event.availableSeats)}
-          disabled={soldOut || bookingLoading}
-          value={tickets}
-          onChange={(e) => setTickets(e.target.value)}
-          className="w-20 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100"
-        />
+      <div className="pt-4 border-t border-slate-100">
         <button
-          onClick={handleBookClick}
-          disabled={soldOut || bookingLoading}
-          className="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition cursor-pointer"
+          type="button"
+          onClick={() => onBook(event)}
+          disabled={bookingDisabled}
+          className="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed transition cursor-pointer"
         >
-          {soldOut ? 'Sold Out' : bookingLoading ? 'Booking...' : 'Book Tickets'}
+          {buttonLabel}
         </button>
       </div>
     </div>

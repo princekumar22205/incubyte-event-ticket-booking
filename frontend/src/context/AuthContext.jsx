@@ -1,7 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { useState, useEffect } from 'react';
 import axiosClient from '../api/axiosClient';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './authContextInstance';
 
 const parseJwtPayload = (token) => {
   try {
@@ -17,10 +16,25 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('user');
-    if (savedUser) return JSON.parse(savedUser);
+    if (savedUser) {
+      try {
+        return JSON.parse(savedUser);
+      } catch {
+        localStorage.removeItem('user');
+      }
+    }
     const savedToken = localStorage.getItem('token');
     return savedToken ? parseJwtPayload(savedToken) : null;
   });
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      setToken(null);
+      setUser(null);
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
+  }, []);
 
   const login = async (email, password) => {
     const { data } = await axiosClient.post('/auth/login', { email, password });
@@ -66,5 +80,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-export const useAuth = () => useContext(AuthContext);

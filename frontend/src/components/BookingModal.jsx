@@ -1,26 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X, Ticket, MapPin, Calendar } from 'lucide-react';
 
-export default function BookingModal({ event, isOpen, onClose, onConfirm }) {
+export default function BookingModal({ event, onClose, onConfirm }) {
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    setTickets(1);
-    setError('');
-    setSubmitting(false);
-  }, [event, isOpen]);
-
-  if (!isOpen || !event) return null;
+  if (!event) return null;
 
   const qty = Number(tickets);
   const totalPrice = (Number.isFinite(qty) && qty > 0 ? qty : 0) * Number(event.price || 0);
+  const hasStarted = new Date(event.date) <= new Date();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (hasStarted) {
+      setError('This event has already started and cannot be booked.');
+      return;
+    }
     if (!Number.isInteger(qty) || qty < 1) {
-      setError('Please enter at least 1 ticket.');
+      setError('Please enter a whole number of at least 1 ticket.');
       return;
     }
     if (qty > event.availableSeats) {
@@ -51,6 +50,7 @@ export default function BookingModal({ event, isOpen, onClose, onConfirm }) {
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close booking modal"
             className="text-slate-400 hover:text-slate-600 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -85,6 +85,7 @@ export default function BookingModal({ event, isOpen, onClose, onConfirm }) {
               type="number"
               min={1}
               max={event.availableSeats}
+              step={1}
               required
               value={tickets}
               onChange={(e) => setTickets(e.target.value)}
@@ -107,7 +108,7 @@ export default function BookingModal({ event, isOpen, onClose, onConfirm }) {
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || hasStarted || event.availableSeats <= 0}
               className="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer"
             >
               {submitting ? 'Confirming...' : 'Confirm Booking'}

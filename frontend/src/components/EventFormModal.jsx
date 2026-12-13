@@ -1,45 +1,46 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { X } from 'lucide-react';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre'];
 
-const EMPTY_FORM = {
-  eventCode: '',
-  name: '',
-  venue: '',
-  category: 'conference',
-  date: '',
-  price: 0,
-  availableSeats: 50,
+const toLocalDateTimeInput = (value) => {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours()
+  )}:${pad(date.getMinutes())}`;
 };
 
-export default function EventFormModal({ isOpen, onClose, onSubmit, initialData }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+const getInitialFormState = (initialData) => {
+  if (!initialData) {
+    return {
+      eventCode: '',
+      name: '',
+      venue: '',
+      category: 'conference',
+      date: '',
+      price: 0,
+      availableSeats: 50,
+    };
+  }
+
+  return {
+    eventCode: initialData.eventCode || '',
+    name: initialData.name || '',
+    venue: initialData.venue || '',
+    category: initialData.category || 'conference',
+    date: toLocalDateTimeInput(initialData.date),
+    price: initialData.price ?? 0,
+    availableSeats: initialData.availableSeats ?? 50,
+  };
+};
+
+export default function EventFormModal({ onClose, onSubmit, initialData }) {
+  const [form, setForm] = useState(() => getInitialFormState(initialData));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (initialData) {
-      const localDate = initialData.date
-        ? new Date(initialData.date).toISOString().slice(0, 16)
-        : '';
-      setForm({
-        eventCode: initialData.eventCode || '',
-        name: initialData.name || '',
-        venue: initialData.venue || '',
-        category: initialData.category || 'conference',
-        date: localDate,
-        price: initialData.price ?? 0,
-        availableSeats: initialData.availableSeats ?? 50,
-      });
-    } else {
-      setForm(EMPTY_FORM);
-    }
-    setError('');
-    setSubmitting(false);
-  }, [initialData, isOpen]);
-
-  if (!isOpen) return null;
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -47,6 +48,18 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const parsedDate = new Date(form.date);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate <= new Date()) {
+      setError('Event date and time must be in the future.');
+      return;
+    }
+
+    const seats = Number(form.availableSeats);
+    if (!Number.isInteger(seats) || seats < 0) {
+      setError('Available seats must be a non-negative whole number.');
+      return;
+    }
+
     setSubmitting(true);
     setError('');
     try {
@@ -55,9 +68,9 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
         name: form.name.trim(),
         venue: form.venue.trim(),
         category: form.category,
-        date: new Date(form.date).toISOString(),
+        date: parsedDate.toISOString(),
         price: Number(form.price),
-        availableSeats: Number(form.availableSeats),
+        availableSeats: seats,
       });
       onClose();
     } catch (err) {
@@ -77,6 +90,7 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close event form modal"
             className="text-slate-400 hover:text-slate-600 cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -181,6 +195,7 @@ export default function EventFormModal({ isOpen, onClose, onSubmit, initialData 
               <input
                 type="number"
                 min={0}
+                step={1}
                 required
                 value={form.availableSeats}
                 onChange={handleChange('availableSeats')}

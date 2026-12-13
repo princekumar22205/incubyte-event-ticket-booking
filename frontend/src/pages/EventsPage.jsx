@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Search, RotateCcw } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Search, RotateCcw, Calendar, ArrowRight } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
 
@@ -16,24 +16,30 @@ const INITIAL_FILTERS = {
   maxPrice: '',
 };
 
+const queryEvents = async (activeFilters = INITIAL_FILTERS) => {
+  const params = Object.fromEntries(
+    Object.entries(activeFilters).filter(([, val]) => String(val).trim() !== '')
+  );
+  const endpoint = Object.keys(params).length > 0 ? '/events/search' : '/events';
+  const { data } = await axiosClient.get(endpoint, { params });
+  return data.events || [];
+};
+
 export default function EventsPage() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isAuthenticated);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
-  const fetchEvents = useCallback(async (activeFilters = INITIAL_FILTERS) => {
+  const refreshEvents = useCallback(async (activeFilters = INITIAL_FILTERS) => {
     setLoading(true);
+    setFeedback({ type: '', text: '' });
     try {
-      const params = Object.fromEntries(
-        Object.entries(activeFilters).filter(([, val]) => String(val).trim() !== '')
-      );
-      const endpoint = Object.keys(params).length > 0 ? '/events/search' : '/events';
-      const { data } = await axiosClient.get(endpoint, { params });
-      setEvents(data.events || []);
+      const loaded = await queryEvents(activeFilters);
+      setEvents(loaded);
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -45,17 +51,41 @@ export default function EventsPage() {
   }, []);
 
   useEffect(() => {
-    fetchEvents();
-  }, [fetchEvents]);
+    if (!isAuthenticated) {
+      return;
+    }
+
+    let active = true;
+    queryEvents(INITIAL_FILTERS)
+      .then((loaded) => {
+        if (active) {
+          setEvents(loaded);
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setFeedback({
+            type: 'error',
+            text: err.response?.data?.message || 'Failed to load events',
+          });
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    fetchEvents(filters);
+    refreshEvents(filters);
   };
 
   const handleReset = () => {
     setFilters(INITIAL_FILTERS);
-    fetchEvents(INITIAL_FILTERS);
+    refreshEvents(INITIAL_FILTERS);
   };
 
   const handleOpenBooking = (event) => {
@@ -69,12 +99,47 @@ export default function EventsPage() {
   const handleConfirmBooking = async (eventId, tickets) => {
     setFeedback({ type: '', text: '' });
     await axiosClient.post(`/events/${eventId}/book`, { tickets });
+    const eventName = selectedEvent?.name || 'event';
+    await refreshEvents(filters);
     setFeedback({
       type: 'success',
-      text: `Confirmed ${tickets} ticket(s) for ${selectedEvent?.name || 'event'}.`,
+      text: `Confirmed ${tickets} ticket(s) for ${eventName}.`,
     });
-    await fetchEvents(filters);
   };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8 sm:p-12 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-5">
+            <Calendar className="w-7 h-7" />
+          </div>
+          <h1 className="text-3xl font-bold text-slate-900 mb-3">
+            Discover &amp; Book Live Events
+          </h1>
+          <p className="text-slate-600 max-w-xl mx-auto mb-8">
+            Sign in or create an account to browse upcoming concerts, conferences, sports matches,
+            and theatre shows, filter by date or price, and book your tickets instantly.
+          </p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link
+              to="/login"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition"
+            >
+              Sign In
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/register"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl text-sm font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 transition"
+            >
+              Create Account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -193,12 +258,14 @@ export default function EventsPage() {
         </div>
       )}
 
-      <BookingModal
-        event={selectedEvent}
-        isOpen={Boolean(selectedEvent)}
-        onClose={() => setSelectedEvent(null)}
-        onConfirm={handleConfirmBooking}
-      />
+      {selectedEvent && (
+        <BookingModal
+          key={selectedEvent._id}
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onConfirm={handleConfirmBooking}
+        />
+      )}
     </div>
   );
 }
